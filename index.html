@@ -491,10 +491,11 @@
             <p class="text-xs text-[var(--muted-foreground)]">Aprueba, descarta o marca como aplicadas (se guarda en <code class="text-xs">calendar_pricing.json</code> y respeta tus decisiones).</p>
           </div>
           <div class="flex flex-wrap gap-1.5" id="act-filters">
-            <button type="button" data-filter="all" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Todas</button>
+            <button type="button" data-filter="all" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Activas</button>
             <button type="button" data-filter="urgente" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Urgentes</button>
             <button type="button" data-filter="q1" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Corto plazo Q1</button>
             <button type="button" data-filter="hito" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Picos 2027</button>
+            <button type="button" data-filter="history" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Historial (hechas)</button>
           </div>
         </div>
         <div id="act-progress" class="text-xs text-[var(--muted-foreground)]"></div>
@@ -549,11 +550,12 @@
             <p id="mej-progress" class="text-xs text-[var(--muted-foreground)]"></p>
           </div>
           <div class="flex flex-wrap gap-1.5" id="mej-filters">
-            <button type="button" data-block="all" class="mej-filter px-2.5 py-1 rounded-md text-xs font-medium border">Todos</button>
+            <button type="button" data-block="all" class="mej-filter px-2.5 py-1 rounded-md text-xs font-medium border">Activas</button>
             <button type="button" data-block="Bloque 1" class="mej-filter px-2.5 py-1 rounded-md text-xs font-medium border">B1 · Título</button>
             <button type="button" data-block="Bloque 2" class="mej-filter px-2.5 py-1 rounded-md text-xs font-medium border">B2 · Descripción</button>
             <button type="button" data-block="Bloque 3" class="mej-filter px-2.5 py-1 rounded-md text-xs font-medium border">B3 · Fotos</button>
             <button type="button" data-block="Bloque 4" class="mej-filter px-2.5 py-1 rounded-md text-xs font-medium border">B4 · Servicios</button>
+            <button type="button" data-block="history" class="mej-filter px-2.5 py-1 rounded-md text-xs font-medium border">Historial (hechas)</button>
           </div>
         </div>
         <div id="mej-list" class="space-y-3"></div>
@@ -639,7 +641,7 @@
       dirtyFiles: new Set(),
       syncState: "readonly", // readonly | synced | dirty | saving
       activeTab: "resumen",
-      taskFilter: "all",
+      taskFilter: "pending",
       actFilter: "all",
       cmpFilter: "all",
       evtFilter: "all",
@@ -1845,7 +1847,9 @@
       stylePills(".act-filter", "data-filter", APP.actFilter);
 
       const all = APP.calendar.pricing_suggestions || [];
-      const filtered = APP.actFilter === "all" ? all : all.filter(a => (a.tags || []).includes(APP.actFilter));
+      const filtered = APP.actFilter === "history"
+        ? all.filter(a => a.status === "done" || a.status === "rejected")
+        : all.filter(a => a.status !== "done" && a.status !== "rejected" && (APP.actFilter === "all" || (a.tags || []).includes(APP.actFilter)));
 
       const counts = { pending: 0, approved: 0, done: 0, rejected: 0 };
       all.forEach(a => { counts[a.status] = (counts[a.status] || 0) + 1; });
@@ -1956,7 +1960,9 @@
       document.getElementById("mej-progress").textContent =
         `Estado: ${counts.pending} Pendientes · ${counts.approved} Aceptadas · ${counts.done} Aplicadas · ${counts.rejected} Descartadas`;
 
-      const list = APP.mejFilter === "all" ? improvements : improvements.filter(m => m.block === APP.mejFilter);
+      const list = APP.mejFilter === "history"
+        ? improvements.filter(m => m.status === "done" || m.status === "rejected")
+        : improvements.filter(m => m.status !== "done" && m.status !== "rejected" && (APP.mejFilter === "all" || m.block === APP.mejFilter));
       const container = document.getElementById("mej-list");
       container.innerHTML = list.map(m => {
         const isCrit = m.priority === "Crítica";
