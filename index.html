@@ -524,7 +524,7 @@
     <section id="panel-agent_5" class="tab-panel hidden space-y-5">
       <div id="ag5-header"></div>
 
-      <div class="rounded-xl bg-[var(--card)] border border-[var(--error)] border-l-4 border-l-[var(--error)] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div id="ag5-mej007-banner" class="rounded-xl bg-[var(--card)] border border-[var(--error)] border-l-4 border-l-[var(--error)] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div class="space-y-0.5">
           <h3 class="text-sm font-bold text-[var(--error)]">CRÍTICO · MEJ-007: «Agua caliente» SIGUE desmarcada</h3>
           <p class="text-xs text-[var(--muted-foreground)]">
@@ -1930,6 +1930,12 @@
     function renderAgent5() {
       const ag = APP.agents.agents.agent_5;
       renderAgentHeader("ag5-header", ag);
+
+      const mej007 = (ag.improvements || []).find(m => m.id === "MEJ-007");
+      const mejBanner = document.getElementById("ag5-mej007-banner");
+      if (mejBanner && mej007) {
+        mejBanner.classList.toggle("hidden", mej007.status === "done");
+      }
 
       document.getElementById("subscores-grid").innerHTML = (ag.subscores || []).map(s => `
         <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 space-y-1.5">

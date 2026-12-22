@@ -1,50 +1,316 @@
 {
   "schema_version": 1,
   "last_updated_by": "agent",
-  "updated_at": "2026-12-22T16:04:00+01:00",
+  "updated_at": "2026-12-22T19:58:00+01:00",
   "agents": {
     "agent_1": {
       "id": "agent_1",
       "short_name": "Ag. 1 · Compset",
       "name": "Agente 1 — Monitor de Competencia (Compset Micro-Zona)",
       "status": "active",
-      "last_run": "2026-12-22 · 16:04 CET",
+      "last_run": "2026-12-22 · 19:58 CET",
       "description": "Monitoriza 8 alojamientos activos ≥4,65★ en Herrera / Bidebieta / Altza en 2 Tiers: Tier 1 fija precio objetivo (+12 % por 3ª hab.) y Tier 2 mide ocupación real de la zona.",
       "kpis": [
-        { "label": "Compset Activo", "value": "8 / 8", "sub": "4 Tier 1 + 4 Tier 2 (≥4,65★)" },
-        { "label": "Brecha Q1 vs T1 (+12 %)", "value": "+30 % a +54 %", "sub": "Reyes +53,8 % · Sem. Santa +17,5 %" },
-        { "label": "Occ. Fin de Año", "value": "100 % (8/8)", "sub": "Casa Amaren único libre T1" },
-        { "label": "Próximo rastreo barrio", "value": "Enero 2027", "sub": "Cadencia mensual / alertas" }
+        {
+          "label": "Compset Activo",
+          "value": "8 / 8",
+          "sub": "4 Tier 1 + 4 Tier 2 (≥4,65★)"
+        },
+        {
+          "label": "Brecha Q1 vs T1 (+12 %)",
+          "value": "+30 % a +54 %",
+          "sub": "Reyes +53,8 % · Sem. Santa +17,5 %"
+        },
+        {
+          "label": "Occ. Fin de Año",
+          "value": "100 % (8/8)",
+          "sub": "Casa Amaren único libre T1"
+        },
+        {
+          "label": "Próximo rastreo barrio",
+          "value": "Enero 2027",
+          "sub": "Cadencia mensual / alertas"
+        }
       ],
       "windows": [
-        { "label": "5–9 ene",   "full": "Reyes (5–9 ene, 4n)",                 "own": 336.88, "t1Raw": 195.57, "t1Adj": 219.04, "rangeAdj": "183–236 €", "gap": "+53,8 %" },
-        { "label": "19–22 ene", "full": "Tamborrada (19–22 ene, 3n)",          "own": 302.50, "t1Raw": 201.69, "t1Adj": 225.89, "rangeAdj": "172–262 €", "gap": "+33,9 %" },
-        { "label": "19–22 feb", "full": "Invierno/Francia (19–22 feb, 3n)",    "own": 320.83, "t1Raw": 198.50, "t1Adj": 222.32, "rangeAdj": "191–266 €", "gap": "+44,3 %" },
-        { "label": "10–14 mar", "full": "Clave marzo (10–14 mar, 4n)",         "own": 280.50, "t1Raw": 192.58, "t1Adj": 215.69, "rangeAdj": "188–260 €", "gap": "+30,0 %" },
-        { "label": "19–22 mar", "full": "San José (19–22 mar, 3n)",            "own": 343.75, "t1Raw": 214.04, "t1Adj": 239.72, "rangeAdj": "191–361 €", "gap": "+43,4 %" },
-        { "label": "23–29 mar", "full": "Semana Santa (23–29 mar, 6n · T1)",   "own": 369.00, "t1Raw": 280.50, "t1Adj": 314.16, "rangeAdj": "246–382 €", "gap": "+17,5 %" }
+        {
+          "label": "5–9 ene",
+          "full": "Reyes (5–9 ene, 4n)",
+          "own": 336.88,
+          "t1Raw": 195.57,
+          "t1Adj": 219.04,
+          "rangeAdj": "183–236 €",
+          "gap": "+53,8 %"
+        },
+        {
+          "label": "19–22 ene",
+          "full": "Tamborrada (19–22 ene, 3n)",
+          "own": 302.5,
+          "t1Raw": 201.69,
+          "t1Adj": 225.89,
+          "rangeAdj": "172–262 €",
+          "gap": "+33,9 %"
+        },
+        {
+          "label": "19–22 feb",
+          "full": "Invierno/Francia (19–22 feb, 3n)",
+          "own": 320.83,
+          "t1Raw": 198.5,
+          "t1Adj": 222.32,
+          "rangeAdj": "191–266 €",
+          "gap": "+44,3 %"
+        },
+        {
+          "label": "10–14 mar",
+          "full": "Clave marzo (10–14 mar, 4n)",
+          "own": 280.5,
+          "t1Raw": 192.58,
+          "t1Adj": 215.69,
+          "rangeAdj": "188–260 €",
+          "gap": "+30,0 %"
+        },
+        {
+          "label": "19–22 mar",
+          "full": "San José (19–22 mar, 3n)",
+          "own": 343.75,
+          "t1Raw": 214.04,
+          "t1Adj": 239.72,
+          "rangeAdj": "191–361 €",
+          "gap": "+43,4 %"
+        },
+        {
+          "label": "23–29 mar",
+          "full": "Semana Santa (23–29 mar, 6n · T1)",
+          "own": 369.0,
+          "t1Raw": 280.5,
+          "t1Adj": 314.16,
+          "rangeAdj": "246–382 €",
+          "gap": "+17,5 %"
+        }
       ],
       "occupancy": [
-        { "label": "Fin de Año (29 dic–2 ene)", "pct": 100,  "note": "8/8 ocupados (100 %)",           "color": "var(--error)" },
-        { "label": "Semana Santa (23–29 mar)",  "pct": 50,   "note": "4/8 ocupados (2 T1 + 2 T2)",     "color": "var(--warning)" },
-        { "label": "Reyes (5–9 ene)",           "pct": 12.5, "note": "1/8 ocupado (35675406)",         "color": "var(--chart-1)" },
-        { "label": "Invierno (19–22 feb)",      "pct": 12.5, "note": "1/8 ocupado · 2 bloq. mín. 4n",  "color": "var(--chart-1)" },
-        { "label": "San José (19–22 mar)",      "pct": 12.5, "note": "1/8 ocupado · 2 bloq. mín. 4n",  "color": "var(--chart-1)" },
-        { "label": "Tamborrada (19–22 ene)",    "pct": 0,    "note": "0/8 ocupados · 2 bloq. mín. 4n", "color": "var(--chart-3)" },
-        { "label": "Clave mar (10–14 mar)",     "pct": 0,    "note": "0/8 ocupados",                   "color": "var(--chart-3)" }
+        {
+          "label": "Fin de Año (29 dic–2 ene)",
+          "pct": 100,
+          "note": "8/8 ocupados (100 %)",
+          "color": "var(--error)"
+        },
+        {
+          "label": "Semana Santa (23–29 mar)",
+          "pct": 50,
+          "note": "4/8 ocupados (2 T1 + 2 T2)",
+          "color": "var(--warning)"
+        },
+        {
+          "label": "Reyes (5–9 ene)",
+          "pct": 12.5,
+          "note": "1/8 ocupado (35675406)",
+          "color": "var(--chart-1)"
+        },
+        {
+          "label": "Invierno (19–22 feb)",
+          "pct": 12.5,
+          "note": "1/8 ocupado · 2 bloq. mín. 4n",
+          "color": "var(--chart-1)"
+        },
+        {
+          "label": "San José (19–22 mar)",
+          "pct": 12.5,
+          "note": "1/8 ocupado · 2 bloq. mín. 4n",
+          "color": "var(--chart-1)"
+        },
+        {
+          "label": "Tamborrada (19–22 ene)",
+          "pct": 0,
+          "note": "0/8 ocupados · 2 bloq. mín. 4n",
+          "color": "var(--chart-3)"
+        },
+        {
+          "label": "Clave mar (10–14 mar)",
+          "pct": 0,
+          "note": "0/8 ocupados",
+          "color": "var(--chart-3)"
+        }
       ],
       "directory": [
-        { "id": "CMP-01", "tier": "T1", "name": "Casa Zurriola Arzak", "url": "https://www.airbnb.es/rooms/1680357418518501481", "barrio": "Herrera / Bidebieta", "dist": "2h / 2b / 4p", "park": "Sí (garaje cerrado)", "rating": "4,88★ (32)", "ess": "ESS00050", "min": "3n", "w1": "801 € (adj 224/n)", "w2": "702 € (adj 262/n)", "w3": "631 € (adj 236/n)", "w4": "856 € (adj 240/n)", "w5": "966 € (adj 361/n)", "occ": "FA: Ocup. · SS: 2.046 € (adj 382/n)", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "CMP-02", "tier": "T1", "name": "Apartamento limpio y tranquilo", "url": "https://www.airbnb.es/rooms/49869722", "barrio": "Herrera / Bidebieta", "dist": "2h / 1b / 4p", "park": "Sí (in situ + zona)", "rating": "4,91★ (197)", "ess": "ESS01571", "min": "2n", "w1": "654 € (adj 183/n)", "w2": "461 € (adj 172/n)", "w3": "511 € (adj 191/n)", "w4": "670 € (adj 188/n)", "w5": "511 € (adj 191/n)", "occ": "FA: Ocup. · SS: 1.320 € (adj 246/n)", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "CMP-03", "tier": "T1", "name": "Atari - Apartamento con Patio", "url": "https://www.airbnb.es/rooms/653544601736568200", "barrio": "Herrera / Oleta–Altza", "dist": "2h / 1b / 4p", "park": "Sí (gratis in situ)", "rating": "4,74★ (57) · Ub. 4,4", "ess": "ESS02992", "min": "4n", "w1": "764 € (adj 214/n)", "w2": "Bloq. 3n (4n adj 210/n)", "w3": "Bloq. 3n (4n adj 209/n)", "w4": "685 € (adj 192/n)", "w5": "Bloq. 3n (4n adj 213/n)", "occ": "FA: Ocup. · SS: Ocup.", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "CMP-04", "tier": "T1", "name": "Tu casa fuera de casa", "url": "https://www.airbnb.es/rooms/27421205", "barrio": "Herrera / Bidebieta", "dist": "2h / 1b / 4p", "park": "Sí (in situ ficha)", "rating": "4,91★ (132)", "ess": "ESS02281", "min": "3n", "w1": "842 € (adj 236/n)", "w2": "649 € (adj 242/n)", "w3": "713 € (adj 266/n)", "w4": "927 € (adj 260/n)", "w5": "713 € (adj 266/n)", "occ": "FA: Ocup. · SS: Ocup. (26 mar–5 abr)", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "CMP-05", "tier": "T2", "name": "Familiar, con vistas, ascensor", "url": "https://www.airbnb.es/rooms/6915646", "barrio": "Bidebieta", "dist": "3h / 1b / 4p", "park": "No (calle gratis)", "rating": "4,72★ (436)", "ess": "ESS00104", "min": "1n", "w1": "493 € (123/n)", "w2": "454 € (151/n)", "w3": "Ocupado", "w4": "532 € (133/n)", "w5": "Ocupado", "occ": "FA: Ocup. · SS: Ocup.", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "CMP-06", "tier": "T2", "name": "Loft en Donostia", "url": "https://www.airbnb.es/rooms/734455574651869688", "barrio": "Herrera", "dist": "2h / 1b / 4p", "park": "No (calle gratis)", "rating": "4,87★ (119)", "ess": "ESS03060", "min": "2n", "w1": "716 € (179/n)", "w2": "495 € (165/n)", "w3": "578 € (193/n)", "w4": "715 € (179/n)", "w5": "593 € (198/n)", "occ": "FA: Ocup. · SS: Ocup.", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "CMP-07", "tier": "T2", "name": "Cedro", "url": "https://www.airbnb.es/rooms/16892774", "barrio": "Bidebieta", "dist": "2h / 1b / 4p", "park": "No (calle gratis)", "rating": "4,82★ (181)", "ess": "ESS02043", "min": "2n", "w1": "948 € (237/n)", "w2": "913 € (304/n)", "w3": "766 € (255/n)", "w4": "1.053 € (263/n)", "w5": "913 € (304/n)", "occ": "FA: Ocup. · SS: 1.876 €", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "CMP-08", "tier": "T2", "name": "Bonito apartamento portuario.", "url": "https://www.airbnb.es/rooms/35675406", "barrio": "Herrera", "dist": "2h / 1b / 4p", "park": "Zona gratis / in situ", "rating": "4,75★ (154)", "ess": "ESS02334", "min": "4n", "w1": "Ocupado", "w2": "Bloq. 3n (mín 4n)", "w3": "Bloq. 3n (mín 4n)", "w4": "894 € (224/n)", "w5": "Bloq. 3n (mín 4n)", "occ": "FA: Ocup. · SS: 1.261 €", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" }
+        {
+          "id": "CMP-01",
+          "tier": "T1",
+          "name": "Casa Zurriola Arzak",
+          "url": "https://www.airbnb.es/rooms/1680357418518501481",
+          "barrio": "Herrera / Bidebieta",
+          "dist": "2h / 2b / 4p",
+          "park": "Sí (garaje cerrado)",
+          "rating": "4,88★ (32)",
+          "ess": "ESS00050",
+          "min": "3n",
+          "w1": "801 € (adj 224/n)",
+          "w2": "702 € (adj 262/n)",
+          "w3": "631 € (adj 236/n)",
+          "w4": "856 € (adj 240/n)",
+          "w5": "966 € (adj 361/n)",
+          "occ": "FA: Ocup. · SS: 2.046 € (adj 382/n)",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "CMP-02",
+          "tier": "T1",
+          "name": "Apartamento limpio y tranquilo",
+          "url": "https://www.airbnb.es/rooms/49869722",
+          "barrio": "Herrera / Bidebieta",
+          "dist": "2h / 1b / 4p",
+          "park": "Sí (in situ + zona)",
+          "rating": "4,91★ (197)",
+          "ess": "ESS01571",
+          "min": "2n",
+          "w1": "654 € (adj 183/n)",
+          "w2": "461 € (adj 172/n)",
+          "w3": "511 € (adj 191/n)",
+          "w4": "670 € (adj 188/n)",
+          "w5": "511 € (adj 191/n)",
+          "occ": "FA: Ocup. · SS: 1.320 € (adj 246/n)",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "CMP-03",
+          "tier": "T1",
+          "name": "Atari - Apartamento con Patio",
+          "url": "https://www.airbnb.es/rooms/653544601736568200",
+          "barrio": "Herrera / Oleta–Altza",
+          "dist": "2h / 1b / 4p",
+          "park": "Sí (gratis in situ)",
+          "rating": "4,74★ (57) · Ub. 4,4",
+          "ess": "ESS02992",
+          "min": "4n",
+          "w1": "764 € (adj 214/n)",
+          "w2": "Bloq. 3n (4n adj 210/n)",
+          "w3": "Bloq. 3n (4n adj 209/n)",
+          "w4": "685 € (adj 192/n)",
+          "w5": "Bloq. 3n (4n adj 213/n)",
+          "occ": "FA: Ocup. · SS: Ocup.",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "CMP-04",
+          "tier": "T1",
+          "name": "Tu casa fuera de casa",
+          "url": "https://www.airbnb.es/rooms/27421205",
+          "barrio": "Herrera / Bidebieta",
+          "dist": "2h / 1b / 4p",
+          "park": "Sí (in situ ficha)",
+          "rating": "4,91★ (132)",
+          "ess": "ESS02281",
+          "min": "3n",
+          "w1": "842 € (adj 236/n)",
+          "w2": "649 € (adj 242/n)",
+          "w3": "713 € (adj 266/n)",
+          "w4": "927 € (adj 260/n)",
+          "w5": "713 € (adj 266/n)",
+          "occ": "FA: Ocup. · SS: Ocup. (26 mar–5 abr)",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "CMP-05",
+          "tier": "T2",
+          "name": "Familiar, con vistas, ascensor",
+          "url": "https://www.airbnb.es/rooms/6915646",
+          "barrio": "Bidebieta",
+          "dist": "3h / 1b / 4p",
+          "park": "No (calle gratis)",
+          "rating": "4,72★ (436)",
+          "ess": "ESS00104",
+          "min": "1n",
+          "w1": "493 € (123/n)",
+          "w2": "454 € (151/n)",
+          "w3": "Ocupado",
+          "w4": "532 € (133/n)",
+          "w5": "Ocupado",
+          "occ": "FA: Ocup. · SS: Ocup.",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "CMP-06",
+          "tier": "T2",
+          "name": "Loft en Donostia",
+          "url": "https://www.airbnb.es/rooms/734455574651869688",
+          "barrio": "Herrera",
+          "dist": "2h / 1b / 4p",
+          "park": "No (calle gratis)",
+          "rating": "4,87★ (119)",
+          "ess": "ESS03060",
+          "min": "2n",
+          "w1": "716 € (179/n)",
+          "w2": "495 € (165/n)",
+          "w3": "578 € (193/n)",
+          "w4": "715 € (179/n)",
+          "w5": "593 € (198/n)",
+          "occ": "FA: Ocup. · SS: Ocup.",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "CMP-07",
+          "tier": "T2",
+          "name": "Cedro",
+          "url": "https://www.airbnb.es/rooms/16892774",
+          "barrio": "Bidebieta",
+          "dist": "2h / 1b / 4p",
+          "park": "No (calle gratis)",
+          "rating": "4,82★ (181)",
+          "ess": "ESS02043",
+          "min": "2n",
+          "w1": "948 € (237/n)",
+          "w2": "913 € (304/n)",
+          "w3": "766 € (255/n)",
+          "w4": "1.053 € (263/n)",
+          "w5": "913 € (304/n)",
+          "occ": "FA: Ocup. · SS: 1.876 €",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "CMP-08",
+          "tier": "T2",
+          "name": "Bonito apartamento portuario.",
+          "url": "https://www.airbnb.es/rooms/35675406",
+          "barrio": "Herrera",
+          "dist": "2h / 1b / 4p",
+          "park": "Zona gratis / in situ",
+          "rating": "4,75★ (154)",
+          "ess": "ESS02334",
+          "min": "4n",
+          "w1": "Ocupado",
+          "w2": "Bloq. 3n (mín 4n)",
+          "w3": "Bloq. 3n (mín 4n)",
+          "w4": "894 € (224/n)",
+          "w5": "Bloq. 3n (mín 4n)",
+          "occ": "FA: Ocup. · SS: 1.261 €",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        }
       ],
       "history": [
-        { "date": "2026-12-22", "summary": "8/8 activos verificados ≥4,65★. CMP-03 en vigilancia (Ubicación 4,4★). Plan B activo en Tier 1 (+12 %)." }
+        {
+          "date": "2026-12-22 19:58",
+          "summary": "Re-verificación en vivo Tier 1 (CMP-01 a CMP-04) y anuncio propio: precios y disponibilidad estables sin cambios."
+        },
+        {
+          "date": "2026-12-22",
+          "summary": "8/8 activos verificados ≥4,65★. CMP-03 en vigilancia (Ubicación 4,4★). Plan B activo en Tier 1 (+12 %)."
+        }
       ]
     },
     "agent_2": {
@@ -52,36 +318,250 @@
       "short_name": "Ag. 2 · Demanda",
       "name": "Agente 2 — Radar de Demanda y Festividades (Donostia)",
       "status": "active",
-      "last_run": "2026-12-22 · 16:04 CET",
+      "last_run": "2026-12-22 · 19:58 CET",
       "description": "Vigila eventos, congresos en Kursaal/Miramar/BCC, conciertos, derbis en Anoeta y festivos de Euskadi, Madrid, Cataluña y Francia (Zonas A/B/C).",
       "kpis": [
-        { "label": "Eventos Monitorizados", "value": "18", "sub": "Horizonte dic 2026 – nov 2027" },
-        { "label": "Impacto 5/5 (Crítico)", "value": "8", "sub": "Fin Año, Tamborrada, SS, Jazz, Zinem..." },
-        { "label": "Impacto 4/5 (Alto)", "value": "5", "sub": "dFERIA, San José, Fito+Derbi, Cup, Regatas" },
-        { "label": "Novedades live", "value": "3", "sub": "Fito 30/04 + Derbi 02/05 + Cartel Jazz" }
+        {
+          "label": "Eventos Monitorizados",
+          "value": "19",
+          "sub": "Horizonte dic 2026 – nov 2027"
+        },
+        {
+          "label": "Impacto 5/5 (Crítico)",
+          "value": "8",
+          "sub": "Fin Año, Tamborrada, SS, Jazz, Zinem..."
+        },
+        {
+          "label": "Impacto 4/5 (Alto)",
+          "value": "6",
+          "sub": "dFERIA, San José, Fito+Derbi, Cup, Regatas"
+        },
+        {
+          "label": "Novedades live",
+          "value": "3",
+          "sub": "Fito 30/04 + Derbi 02/05 + Cartel Jazz"
+        }
       ],
       "events": [
-        { "id": "EVT-01", "dates": "24 dic 2026 – 2 ene 2027", "focus_date": "2026-12-31", "title": "Navidad, Nochevieja y Real Sociedad–Osasuna", "impact": 5, "profile": "Familias, fin de año, afición Navarra/Euskadi", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-02", "dates": "5–6 ene 2027", "focus_date": "2027-01-05", "title": "Cabalgata y Día de Reyes", "impact": 3, "profile": "Familias mercado nacional", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-03", "dates": "19–21 ene 2027", "focus_date": "2027-01-20", "title": "Tamborrada (Día de San Sebastián, mié 20)", "impact": 5, "profile": "Grupos, gastronomía, Euskadi / Madrid / Francia", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-04", "dates": "28–31 ene 2027", "focus_date": "2027-01-28", "title": "Languages Lanean + La La Love You (28/01) + Caldereros", "impact": 3, "profile": "Congreso 500 pax + concierto Kursaal + cultura", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-05", "dates": "3–9 feb 2027", "focus_date": "2027-02-04", "title": "Ópera Kursaal + Carnavales + Vac. Francia Zona C", "impact": 3, "profile": "Lucia di Lammermoor (3 feb) + París/Toulouse", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-06", "dates": "10–28 feb 2027", "focus_date": "2027-02-13", "title": "AMW/SERME Kursaal + Francia A/B/C + RS–Elche", "impact": 3, "profile": "Burdeos (13 feb–1 mar), MICE y fútbol Anoeta", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-07", "dates": "4–7 mar 2027", "focus_date": "2027-03-04", "title": "23º Congreso Ibérico Bicicleta (Kursaal)", "impact": 3, "profile": "Congresistas internacionales (500+) y Francia B", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-08", "dates": "10–18 mar 2027", "focus_date": "2027-03-15", "title": "Simposium + dFERIA + Diálogos Cocina + EO «AMERIKA»", "impact": 4, "profile": "Artes escénicas, chefs BCC, Kursaal 15–17 mar", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-09", "dates": "19–22 mar 2027", "focus_date": "2027-03-19", "title": "Puente San José + SIGN Miramar + Derbi RS–Alavés", "impact": 4, "profile": "Madrid/Navarra/C.Val., medicina, Anoeta 21 mar", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-10", "dates": "23–29 mar 2027", "focus_date": "2027-03-23", "title": "Semana Santa 2027 (incl. Lunes Pascua 29)", "impact": 5, "profile": "Familias nacionales y francesas (alta estancia)", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-11", "dates": "30 abr – 3 may 2027", "focus_date": "2027-04-30", "title": "Fito & Fitipaldis (30/04) + Puente Mayo + Derbi RS–Athletic", "impact": 4, "profile": "NUEVO: Concierto Kursaal + Jor. 34 LaLiga (02/05)", "status": "pending", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-12", "dates": "5–11 jul 2027", "focus_date": "2027-07-05", "title": "35ª Donosti Cup (>300 equipos inscritos)", "impact": 4, "profile": "Familias de deportistas nacionales e internacionales", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-13", "dates": "21–25 jul 2027", "focus_date": "2027-07-21", "title": "62º Jazzaldia (Marsalis, Maalouf, Hancock, McBride)", "impact": 5, "profile": "Cartel Kursaal confirmado · alto poder adquisitivo", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-14", "dates": "14–21 ago 2027", "focus_date": "2027-08-14", "title": "Semana Grande / Aste Nagusia Donostia", "impact": 5, "profile": "Familias, grupos y turismo internacional", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-15", "dates": "1–12 sep 2027", "focus_date": "2027-09-05", "title": "Euskal Jaiak y Regatas de la Concha (5 y 12)", "impact": 4, "profile": "Escapadas Euskadi, Madrid y Francia", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-16", "dates": "17–25 sep 2027 (est.)", "focus_date": "2027-09-17", "title": "75º Zinemaldia (Foro Industria 21–23 sep)", "impact": 5, "profile": "Industria audiovisual, prensa y cinéfilos", "status": "pending", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-17", "dates": "3–12 oct 2027", "focus_date": "2027-10-04", "title": "Gastronomika + Festivo Euskadi 7 oct + Pilar", "impact": 5, "profile": "Gastronomía mundial + macropuente de 6 días", "status": "pending", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" },
-        { "id": "EVT-18", "dates": "11–15 nov 2027", "focus_date": "2027-11-14", "title": "62ª Behobia–San Sebastián (dom 14 nov)", "impact": 5, "profile": "Hasta 28.000 corredores y acompañantes", "status": "approved", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00" }
+        {
+          "id": "EVT-01",
+          "dates": "24 dic 2026 – 2 ene 2027",
+          "focus_date": "2026-12-31",
+          "title": "Navidad, Nochevieja y Real Sociedad–Osasuna",
+          "impact": 5,
+          "profile": "Familias, fin de año, afición Navarra/Euskadi",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-02",
+          "dates": "5–6 ene 2027",
+          "focus_date": "2027-01-05",
+          "title": "Cabalgata y Día de Reyes",
+          "impact": 3,
+          "profile": "Familias mercado nacional",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-03",
+          "dates": "19–21 ene 2027",
+          "focus_date": "2027-01-20",
+          "title": "Tamborrada (Día de San Sebastián, mié 20)",
+          "impact": 5,
+          "profile": "Grupos, gastronomía, Euskadi / Madrid / Francia",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-04",
+          "dates": "28–31 ene 2027",
+          "focus_date": "2027-01-28",
+          "title": "Languages Lanean + La La Love You (28/01) + Caldereros",
+          "impact": 3,
+          "profile": "Congreso 500 pax + concierto Kursaal + cultura",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-05",
+          "dates": "3–9 feb 2027",
+          "focus_date": "2027-02-04",
+          "title": "Ópera Kursaal + Carnavales + Vac. Francia Zona C",
+          "impact": 3,
+          "profile": "Lucia di Lammermoor (3 feb) + París/Toulouse",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-06",
+          "dates": "10–28 feb 2027",
+          "focus_date": "2027-02-13",
+          "title": "AMW/SERME Kursaal + Francia A/B/C + RS–Elche",
+          "impact": 3,
+          "profile": "Burdeos (13 feb–1 mar), MICE y fútbol Anoeta",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-07",
+          "dates": "4–7 mar 2027",
+          "focus_date": "2027-03-04",
+          "title": "23º Congreso Ibérico Bicicleta (Kursaal)",
+          "impact": 3,
+          "profile": "Congresistas internacionales (500+) y Francia B",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-08",
+          "dates": "10–18 mar 2027",
+          "focus_date": "2027-03-15",
+          "title": "Simposium + dFERIA + Diálogos Cocina + EO «AMERIKA»",
+          "impact": 4,
+          "profile": "Artes escénicas, chefs BCC, Kursaal 15–17 mar",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-09",
+          "dates": "19–22 mar 2027",
+          "focus_date": "2027-03-19",
+          "title": "Puente San José + SIGN Miramar + Derbi RS–Alavés",
+          "impact": 4,
+          "profile": "Madrid/Navarra/C.Val., medicina, Anoeta 21 mar",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-10",
+          "dates": "23–29 mar 2027",
+          "focus_date": "2027-03-23",
+          "title": "Semana Santa 2027 (incl. Lunes Pascua 29)",
+          "impact": 5,
+          "profile": "Familias nacionales y francesas (alta estancia)",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-11",
+          "dates": "30 abr – 3 may 2027",
+          "focus_date": "2027-04-30",
+          "title": "Fito & Fitipaldis (30/04) + Puente Mayo + Derbi RS–Athletic",
+          "impact": 4,
+          "profile": "NUEVO: Concierto Kursaal + Jor. 34 LaLiga (02/05)",
+          "status": "pending",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-12",
+          "dates": "5–11 jul 2027",
+          "focus_date": "2027-07-05",
+          "title": "35ª Donosti Cup (>300 equipos inscritos)",
+          "impact": 4,
+          "profile": "Familias de deportistas nacionales e internacionales",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-13",
+          "dates": "21–25 jul 2027",
+          "focus_date": "2027-07-21",
+          "title": "62º Jazzaldia (Marsalis, Maalouf, Hancock, McBride)",
+          "impact": 5,
+          "profile": "Cartel Kursaal confirmado · alto poder adquisitivo",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-14",
+          "dates": "14–21 ago 2027",
+          "focus_date": "2027-08-14",
+          "title": "Semana Grande / Aste Nagusia Donostia",
+          "impact": 5,
+          "profile": "Familias, grupos y turismo internacional",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-15",
+          "dates": "1–12 sep 2027",
+          "focus_date": "2027-09-05",
+          "title": "Euskal Jaiak y Regatas de la Concha (5 y 12)",
+          "impact": 4,
+          "profile": "Escapadas Euskadi, Madrid y Francia",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-16",
+          "dates": "17–25 sep 2027 (est.)",
+          "focus_date": "2027-09-17",
+          "title": "75º Zinemaldia (Foro Industria 21–23 sep)",
+          "impact": 5,
+          "profile": "Industria audiovisual, prensa y cinéfilos",
+          "status": "pending",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-17",
+          "dates": "3–12 oct 2027",
+          "focus_date": "2027-10-04",
+          "title": "Gastronomika + Festivo Euskadi 7 oct + Pilar",
+          "impact": 5,
+          "profile": "Gastronomía mundial + macropuente de 6 días",
+          "status": "pending",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-18",
+          "dates": "11–15 nov 2027",
+          "focus_date": "2027-11-14",
+          "title": "62ª Behobia–San Sebastián (dom 14 nov)",
+          "impact": 5,
+          "profile": "Hasta 28.000 corredores y acompañantes",
+          "status": "approved",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
+        },
+        {
+          "id": "EVT-19",
+          "dates": "May–Jun 2027 (fecha por confirmar)",
+          "focus_date": "2027-05-01",
+          "title": "Final del Manomanista 2027 en Donostia (Atano III, regresa tras 12 años)",
+          "impact": 4,
+          "profile": "Afición pelota vasca (Euskadi, Navarra, La Rioja) — anuncio EITB dic 2026",
+          "status": "pending",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T19:58:00+01:00"
+        }
       ],
       "history": [
-        { "date": "2026-12-22", "summary": "Incorporados Fito & Fitipaldis (30/04), Derbi RS–Athletic (02/05), La La Love You (28/01) y cartel Kursaal 62º Jazzaldia." }
+        {
+          "date": "2026-12-22 19:58",
+          "summary": "Detectado nuevo hito 2027 (EITB): Final del Manomanista en Donostia (Atano III, regresa tras 12 años; impacto 4/5)."
+        },
+        {
+          "date": "2026-12-22",
+          "summary": "Incorporados Fito & Fitipaldis (30/04), Derbi RS–Athletic (02/05), La La Love You (28/01) y cartel Kursaal 62º Jazzaldia."
+        }
       ]
     },
     "agent_3": {
@@ -89,13 +569,29 @@
       "short_name": "Ag. 3 · Fiscalidad",
       "name": "Agente 3 — Monitor Normativo, Fiscal y de Airbnb",
       "status": "warning",
-      "last_run": "2026-12-22 · 16:04 CET",
+      "last_run": "2026-12-22 · 19:58 CET",
       "description": "Vigila tasa turística de Donostia (Norma Foral 3/2026), IVA 10 % (RDL 29/2026 / Gipuzkoa), comisión única de Airbnb 15,5 % y normativa VUT. No sustituye asesoría fiscal vinculante.",
       "kpis": [
-        { "label": "Tasa Donostia", "value": "6,50 €/ad./n", "sub": "Vigor 01/01/2027 · Tope 6n" },
-        { "label": "IVA Alojamiento", "value": "10 % Activo", "sub": "RDL 29/2026 desde 01/12/2026" },
-        { "label": "Comisión Airbnb", "value": "15,5 % Única", "sub": "Suelo 225 € → 190,13 € neto" },
-        { "label": "Riesgo absorción tasa", "value": "−11,6 a −12,7 %", "sub": "Cobrar siempre aparte" }
+        {
+          "label": "Tasa Donostia",
+          "value": "6,50 €/ad./n",
+          "sub": "Vigor 01/01/2027 · Tope 6n"
+        },
+        {
+          "label": "IVA Alojamiento",
+          "value": "10 % Activo",
+          "sub": "RDL 29/2026 desde 01/12/2026"
+        },
+        {
+          "label": "Comisión Airbnb",
+          "value": "15,5 % Única",
+          "sub": "Suelo 225 € → 190,13 € neto"
+        },
+        {
+          "label": "Riesgo absorción tasa",
+          "value": "−11,6 a −12,7 %",
+          "sub": "Cobrar siempre aparte"
+        }
       ],
       "alerts": [
         {
@@ -144,7 +640,14 @@
         }
       ],
       "history": [
-        { "date": "2026-12-22", "summary": "Verificado Pleno Donostia 17/12/2026 y HUB Gipuzkoa: Norma Foral 3/2026 vigente 01/01/2027 (pendiente BOG)." }
+        {
+          "date": "2026-12-22 19:58",
+          "summary": "Sin cambios en BOG hoy. Confirmado que Donostia aplica 6,50 €/ad./n desde 01/01/2027 sin recargo de verano del 50 % en ordenanza inicial."
+        },
+        {
+          "date": "2026-12-22",
+          "summary": "Verificado Pleno Donostia 17/12/2026 y HUB Gipuzkoa: Norma Foral 3/2026 vigente 01/01/2027 (pendiente BOG)."
+        }
       ]
     },
     "agent_4": {
@@ -152,13 +655,29 @@
       "short_name": "Ag. 4 · Gobernador",
       "name": "Agente 4 — Gobernador del Sistema y Auditor de Precios",
       "status": "warning",
-      "last_run": "2026-12-22 · 16:04 CET",
+      "last_run": "2026-12-22 · 19:58 CET",
       "description": "Cruza Agentes 1, 2 y 3 contra tu configuración real (base 250 €, suelo 225 €, techo 440 €, 6 Conjuntos de Reglas) para proponer cambios agrupados y bloquear solapes de descuentos.",
       "kpis": [
-        { "label": "Cambios Tarifa Pend.", "value": "9", "sub": "ACT-001 a ACT-009 (agrupados)" },
-        { "label": "Urgentes Q1", "value": "4", "sub": "Fin Año, Reyes, San José, Sem. Santa" },
-        { "label": "Hitos 2027 a blindar", "value": "3", "sub": "Zinemaldia, Gastronomika, Behobia" },
-        { "label": "Auditoría Suelo / Techo", "value": "225 € / 440 €", "sub": "Vigilar Ago V–S (481,25 €)" }
+        {
+          "label": "Cambios Tarifa Pend.",
+          "value": "9",
+          "sub": "ACT-001 a ACT-009 (agrupados)"
+        },
+        {
+          "label": "Urgentes Q1",
+          "value": "4",
+          "sub": "Fin Año, Reyes, San José, Sem. Santa"
+        },
+        {
+          "label": "Hitos 2027 a blindar",
+          "value": "3",
+          "sub": "Zinemaldia, Gastronomika, Behobia"
+        },
+        {
+          "label": "Auditoría Suelo / Techo",
+          "value": "225 € / 440 €",
+          "sub": "Vigilar Ago V–S (481,25 €)"
+        }
       ],
       "audit_notes": [
         {
@@ -171,7 +690,14 @@
         }
       ],
       "history": [
-        { "date": "2026-12-22", "summary": "Detectado descuento semanal solapado en Semana Santa (−138 €). Emitidas 9 propuestas agrupadas de tarifa/mínimos." }
+        {
+          "date": "2026-12-22 19:58",
+          "summary": "Re-verificado descuento semanal solapado en Semana Santa (2.214 €/6n, aviso −138 € sigue activo). 9 propuestas de tarifa pendientes."
+        },
+        {
+          "date": "2026-12-22",
+          "summary": "Detectado descuento semanal solapado en Semana Santa (−138 €). Emitidas 9 propuestas agrupadas de tarifa/mínimos."
+        }
       ]
     },
     "agent_5": {
@@ -179,116 +705,213 @@
       "short_name": "Ag. 5 · Anuncio",
       "name": "Agente 5 — Optimizador Continuo del Anuncio VT (Sin Coste)",
       "status": "warning",
-      "last_run": "2026-12-22 · 16:04 CET",
+      "last_run": "2026-12-22 · 19:58 CET",
       "description": "Audita conversión y valoraciones de Airbnb 54254818 (foco: subir Ubicación 4,7★ y corregir casillas críticas). Solo cambios sin coste en Español limpio para traducción automática.",
       "kpis": [
-        { "label": "Nota Global (86 res.)", "value": "4,9★", "sub": "Top 10 % · Sin reseñas nuevas" },
-        { "label": "Foco Principal", "value": "Ubicación 4,7★", "sub": "Sub-nota más baja del anuncio" },
-        { "label": "Bloqueo Crítico", "value": "Agua caliente", "sub": "MEJ-007 verificada aún OFF" },
-        { "label": "Mejoras 0 € (4 bloques)", "value": "10", "sub": "Listas Antes → Después" }
+        {
+          "label": "Nota Global (86 res.)",
+          "value": "4,9★",
+          "sub": "Top 10 % · Sin reseñas nuevas"
+        },
+        {
+          "label": "Foco Principal",
+          "value": "Ubicación 4,7★",
+          "sub": "Sub-nota más baja del anuncio"
+        },
+        {
+          "label": "Agua caliente (MEJ-007)",
+          "value": "ACTIVA ✓",
+          "sub": "Verificada en vivo 19:58 CET"
+        },
+        {
+          "label": "Mejoras 0 € (4 bloques)",
+          "value": "10",
+          "sub": "Listas Antes → Después"
+        }
       ],
       "subscores": [
-        { "label": "Comunicación",   "val": 5.0, "color": "var(--success)" },
-        { "label": "Limpieza",       "val": 4.9, "color": "var(--success)" },
-        { "label": "Veracidad",      "val": 4.9, "color": "var(--success)" },
-        { "label": "Llegada",        "val": 4.9, "color": "var(--success)" },
-        { "label": "Calidad-precio", "val": 4.8, "color": "var(--chart-1)" },
-        { "label": "Ubicación",      "val": 4.7, "color": "var(--warning)" }
+        {
+          "label": "Comunicación",
+          "val": 5.0,
+          "color": "var(--success)"
+        },
+        {
+          "label": "Limpieza",
+          "val": 4.9,
+          "color": "var(--success)"
+        },
+        {
+          "label": "Veracidad",
+          "val": 4.9,
+          "color": "var(--success)"
+        },
+        {
+          "label": "Llegada",
+          "val": 4.9,
+          "color": "var(--success)"
+        },
+        {
+          "label": "Calidad-precio",
+          "val": 4.8,
+          "color": "var(--chart-1)"
+        },
+        {
+          "label": "Ubicación",
+          "val": 4.7,
+          "color": "var(--warning)"
+        }
       ],
       "improvements": [
         {
-          "id": "MEJ-001", "block": "Bloque 1", "blockLabel": "Bloque 1 · Título", "priority": "Alta",
+          "id": "MEJ-001",
+          "block": "Bloque 1",
+          "blockLabel": "Bloque 1 · Título",
+          "priority": "Alta",
           "diag": "Gasta 16 caracteres repitiendo 'en San Sebastián' (ya visible en la tarjeta). Nota traducción: usar 'Metro' en vez de 'Topo' para evitar 'Mole'/'Taupe' en EN/FR.",
           "before": "Espacio y tranquilidad en San Sebastián + Parking (49 car.)",
           "after": "Opción A (49 car. — rec.): Espacio y calma + Parking · Metro al centro 1 min\nOpción B (48 car.): Espacio y tranquilidad + Parking · Metro a 1 min\nOpción C (49 car.): Amplio y tranquilo + Parking · Metro centro 1 min",
           "copyText": "Espacio y calma + Parking · Metro al centro 1 min",
           "impact": "Mayor CTR en búsqueda, traducción automática limpia y mejora percibida de Ubicación (4,7★).",
-          "status": "pending", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00"
+          "status": "pending",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
         },
         {
-          "id": "MEJ-002", "block": "Bloque 2", "blockLabel": "Bloque 2 · Descripción", "priority": "Alta",
+          "id": "MEJ-002",
+          "block": "Bloque 2",
+          "blockLabel": "Bloque 2 · Descripción",
+          "priority": "Alta",
           "diag": "Contradicción: el texto dice '2 baños completos', pero la cabecera marca 1,5 baños y la galería 1 baño completo + 1 aseo.",
           "before": "3 cómodas habitaciones y 2 baños completos",
           "after": "3 cómodas habitaciones (máximo 4 viajeros), 1 baño completo con ducha y 1 aseo independiente (1,5 baños)",
           "copyText": "3 cómodas habitaciones (máximo 4 viajeros), 1 baño completo con ducha y 1 aseo independiente (1,5 baños)",
           "impact": "Protege la nota de Veracidad (4,9★) y evita reclamaciones.",
-          "status": "pending", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00"
+          "status": "pending",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
         },
         {
-          "id": "MEJ-003", "block": "Bloque 2", "blockLabel": "Bloque 2 · Descripción", "priority": "Alta",
+          "id": "MEJ-003",
+          "block": "Bloque 2",
+          "blockLabel": "Bloque 2 · Descripción",
+          "priority": "Alta",
           "diag": "Errata 'tranqulidad', mención ambigua a 'garaje' y falta aviso visible de escaleras en 'El espacio'.",
           "before": "...'tranqulidad' + 'garaje residencial (1 plaza)' + sin aviso de escaleras en descripción principal.",
           "after": "Corregir 'tranquilidad' y añadir:\nAparcamiento comunitario gratuito en la urbanización (sin plaza nominativa). Situado en una 1ª planta exterior con acceso por escaleras (sin ascensor), en una zona residencial con ligera pendiente.",
           "copyText": "Aparcamiento comunitario gratuito en la urbanización (sin plaza nominativa). Situado en una 1ª planta exterior con acceso por escaleras (sin ascensor), en una zona residencial con ligera pendiente.",
           "impact": "Transparencia previa; evita reseñas negativas por escaleras/cuesta.",
-          "status": "pending", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00"
+          "status": "pending",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
         },
         {
-          "id": "MEJ-004", "block": "Bloque 2", "blockLabel": "Bloque 2 · Ubicación", "priority": "Alta",
+          "id": "MEJ-004",
+          "block": "Bloque 2",
+          "blockLabel": "Bloque 2 · Ubicación",
+          "priority": "Alta",
           "diag": "Ubicación es la sub-nota más baja (4,7★) por comentarios sobre la distancia al centro (2–3 km).",
           "before": "Enfoque genérico: 'buena comunicación al centro' y 'ideal para familias o grupos de 4'.",
           "after": "Silencio residencial junto a Arzak, sin atascos ni OTA. Estación de Herrera (Metro/Topo) a 1 minuto a pie con tren directo cada 7 minutos al centro y La Concha, además de autobús y salida rápida hacia la costa vasca y el País Vasco francés. 3 dormitorios reales para máximo 4 viajeros (espacio extra para parejas, dos parejas o familias y zona de trabajo con wifi 307 Mbps y monitor). Incluye detalles de bienvenida, tarjeta de transporte, lavadora y secadora independientes y básicos de playa.",
           "copyText": "Silencio residencial junto a Arzak, sin atascos ni OTA. Estación de Herrera (Metro/Topo) a 1 minuto a pie con tren directo cada 7 minutos al centro y La Concha, además de autobús y salida rápida hacia la costa vasca y el País Vasco francés. 3 dormitorios reales para máximo 4 viajeros (espacio extra para parejas, dos parejas o familias y zona de trabajo con wifi 307 Mbps y monitor). Incluye detalles de bienvenida, tarjeta de transporte, lavadora y secadora independientes y básicos de playa.",
           "impact": "Elevar Ubicación de 4,7★ hacia 4,9★ manteniendo un público amplio.",
-          "status": "pending", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00"
+          "status": "pending",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
         },
         {
-          "id": "MEJ-005", "block": "Bloque 3", "blockLabel": "Bloque 3 · Fotos", "priority": "Media",
+          "id": "MEJ-005",
+          "block": "Bloque 3",
+          "blockLabel": "Bloque 3 · Fotos",
+          "priority": "Media",
           "diag": "La foto #2 de portada (hero) es el bodegón de bienvenida en lugar del balcón/jardín o comedor.",
           "before": "1. Salón | 2. Bodegón 'ONGI ETORRI' | 3. Dormitorio 2 | 4. Comedor | 5. Baño completo",
           "after": "1. Salón luminoso | 2. Balcón/terraza con vistas al jardín | 3. Dormitorio principal (cama king) | 4. Comedor luminoso | 5. Dormitorio 1 o Cocina (mover el bodegón de bienvenida a detalles).",
           "copyText": "Orden hero: 1. Salón luminoso | 2. Balcón/terraza al jardín | 3. Dormitorio principal (king) | 4. Comedor luminoso | 5. Dormitorio 1 o Cocina",
           "impact": "Mejor primera impresión visual de amplitud y exterior.",
-          "status": "pending", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00"
+          "status": "pending",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
         },
         {
-          "id": "MEJ-006", "block": "Bloque 3", "blockLabel": "Bloque 3 · Fotos", "priority": "Media",
+          "id": "MEJ-006",
+          "block": "Bloque 3",
+          "blockLabel": "Bloque 3 · Fotos",
+          "priority": "Media",
           "diag": "Pies genéricos ('Imagen X de ...') y ninguna foto de la zona de parking comunitario.",
           "before": "Etiquetas genéricas en galería + 0 fotos del aparcamiento.",
           "after": "Sustituir por pies descriptivos claros en español ('Salón luminoso con sofá en L', 'Dormitorio 3 individual o zona de descanso', 'Aseo independiente') y subir 1–2 fotos con móvil (0 €) de la zona de parking comunitario y portal exterior.",
           "copyText": "Salón luminoso con sofá en L y ventanales · Zona de aparcamiento comunitario gratuito (sin plaza nominativa) · Acceso exterior a la urbanización",
           "impact": "Refuerza '+ Parking' y facilita la traducción automática.",
-          "status": "pending", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00"
+          "status": "pending",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
         },
         {
-          "id": "MEJ-007", "block": "Bloque 4", "blockLabel": "Bloque 4 · Servicios", "priority": "Crítica",
-          "diag": "VERIFICADO 16:04 CET: La casilla 'Agua caliente' SIGUE desmarcada → Airbnb advierte literalmente que NO ofrece agua caliente.",
+          "id": "MEJ-007",
+          "block": "Bloque 4",
+          "blockLabel": "Bloque 4 · Servicios",
+          "priority": "Crítica",
+          "diag": "VERIFICADO EN VIVO 19:58 CET: «Agua caliente» YA ACTIVA en Airbnb (67 servicios). Aviso negativo eliminado.",
           "before": "Servicios → Básicos → Agua caliente: DESMARCADA",
           "after": "Servicios → Básicos → Agua caliente: ACTIVADA",
           "copyText": "Activar casilla: Anuncio → Servicios → Básicos → Agua caliente",
           "impact": "Elimina el mayor freno de reserva actual (impacto inmediato en conversión).",
-          "status": "pending", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00"
+          "status": "done",
+          "last_updated_by": "web",
+          "updated_at": "2026-12-22T18:56:36.762Z"
         },
         {
-          "id": "MEJ-008", "block": "Bloque 4", "blockLabel": "Bloque 4 · Servicios", "priority": "Alta",
+          "id": "MEJ-008",
+          "block": "Bloque 4",
+          "blockLabel": "Bloque 4 · Servicios",
+          "priority": "Alta",
           "diag": "Sigue marcado 'garaje residencial en la propiedad (1 plaza)' pese a ser aparcamiento comunitario sin plaza fija.",
           "before": "Aparcamiento gratuito en garaje residencial en la propiedad (1 plaza)",
           "after": "Marcar únicamente 'Aparcamiento gratuito en las instalaciones' (sin garaje cerrado ni plaza privada) y aclararlo en la guía de llegada.",
           "copyText": "Aparcamiento gratuito en zona comunitaria de la urbanización (sin plaza nominativa).",
           "impact": "Evita expectativas erróneas y protege Veracidad (4,9★).",
-          "status": "pending", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00"
+          "status": "pending",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
         },
         {
-          "id": "MEJ-009", "block": "Bloque 4", "blockLabel": "Bloque 4 · Check-in", "priority": "Media",
+          "id": "MEJ-009",
+          "block": "Bloque 4",
+          "blockLabel": "Bloque 4 · Check-in",
+          "priority": "Media",
           "diag": "La llegada sigue cerrando a las 20:00 pese a disponer de cerradura inteligente.",
           "before": "Check-in: 16:00 a 20:00",
           "after": "Valorar ampliar a 16:00–23:00 (o llegada flexible desde 16:00), manteniendo horas de silencio 22:00–08:00.",
           "copyText": "Llegada autónoma desde las 16:00 hasta las 23:00 (respetando silencio vecinal a partir de las 22:00).",
           "impact": "Capta reservas con llegada nocturna en coche o vuelo tardío.",
-          "status": "pending", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00"
+          "status": "pending",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
         },
         {
-          "id": "MEJ-010", "block": "Bloque 4", "blockLabel": "Bloque 4 · Servicios", "priority": "Media",
+          "id": "MEJ-010",
+          "block": "Bloque 4",
+          "blockLabel": "Bloque 4 · Servicios",
+          "priority": "Media",
           "diag": "Casilla 'Desayuno incluido' sigue activa por el pack de bienvenida (puede sugerir desayuno diario).",
           "before": "Desayuno incluido (activado sin aclaración)",
           "after": "Opción A (rec.): Desmarcar casilla y presentarlo como 'pack de bienvenida de cortesía'. Opción B: Mantener casilla añadiendo '(primer desayuno / pack de bienvenida de cortesía, no servicio diario)'.",
           "copyText": "Incluimos un pack de bienvenida de cortesía (no es un servicio de desayuno diario).",
           "impact": "Evita malentendidos en estancias de varias noches (Calidad 4,8★).",
-          "status": "pending", "last_updated_by": "agent", "updated_at": "2026-12-22T16:04:00+01:00"
+          "status": "pending",
+          "last_updated_by": "agent",
+          "updated_at": "2026-12-22T16:04:00+01:00"
         }
       ],
       "history": [
-        { "date": "2026-12-22", "summary": "Auditoría en vivo 16:04 CET: «Agua caliente» sigue desmarcada; 10 mejoras sin coste listas en 4 bloques." }
+        {
+          "date": "2026-12-22 19:58",
+          "summary": "Verificado en vivo en Airbnb 54254818: «Agua caliente» ya aparece activa y desapareció la advertencia. Siguen pendientes MEJ-001..006 y MEJ-008..010."
+        },
+        {
+          "date": "2026-12-22",
+          "summary": "Auditoría en vivo 16:04 CET: «Agua caliente» sigue desmarcada; 10 mejoras sin coste listas en 4 bloques."
+        }
       ]
     }
   }

@@ -24,12 +24,12 @@
   },
   "run_meta": {
     "run_date": "2026-12-22",
-    "run_timestamp_cet": "2026-12-22 · 16:04 CET",
+    "run_timestamp_cet": "2026-12-22 · 19:58 CET",
     "skill_name": "revenue-management-casa-amaren",
     "summary_bullets": [
-      "9 propuestas de tarifa pendientes (ACT-001 a ACT-009), 6 tareas operativas/gestión en tasks.json y 10 mejoras sin coste en el Agente 5. Hallazgo live: descuento semanal activo en Semana Santa (+1 noche ahorra 138 €, bajando de 2.628 € a 2.214 €).",
-      "Fechas más urgentes: 23 dic – 2 ene (único libre en Tier 1 frente a 8/8 llenos en el barrio), 3–18 ene (+53,8 % vs Mediana T1 ajust.) y 23–29 mar (50 % lleno [4/8]; CMP-01 a 2.046 €).",
-      "Alertas críticas de operativa: activar «Agua caliente» en Airbnb (MEJ-007, verificada aún desmarcada) y preparar el cobro aparte de la tasa turística Donostia (6,50 €/ad./n) antes del 01/01/2027."
+      "Verificado en vivo (19:58 CET): «Agua caliente» (OP-001 / MEJ-007) YA ESTÁ ACTIVA en Airbnb y ha desaparecido el aviso negativo. Respetadas tus decisiones de la web y Drive.",
+      "Quedan 9 propuestas de tarifa pendientes (ACT-001 a ACT-009) y 5 tareas operativas en tasks.json. Urgente: 23 dic – 2 ene (único libre T1 vs 8/8 llenos) y Semana Santa (sigue activo el descuento semanal −138 €).",
+      "Próximo hito fiscal en 10 días: Tasa Turística Donostia (6,50 €/ad./n, vigor 01/01/2027) — preparar cobro aparte y validar IVA 10 % / TicketBAI con asesoría."
     ],
     "kpis": [
       {
@@ -57,23 +57,86 @@
         "tone": "success"
       },
       {
-        "label": "Alerta Ficha / Fiscal",
-        "value": "Agua caliente",
-        "sub": "Sigue OFF · Tasa 01/01/27",
-        "tone": "error",
+        "label": "Alerta Fiscal · 01/01/27",
+        "value": "6,50 €/ad./n",
+        "sub": "Agua caliente ✓ · Cobrar tasa aparte",
+        "tone": "warning",
         "highlight_border": true
       }
     ]
   },
   "rule_defs": {
-    "R6":   { "short": "-10%", "name": "Regla -10 % (R6)", "pct": "-10 %", "mult": 0.90, "defaultMin": 2, "color": "var(--chart-2)", "lj": "225,00 €", "vs": "247,50 €" },
-    "BASE": { "short": "0%",   "name": "Base 0 %",         "pct": "0 %",   "mult": 1.00, "defaultMin": 2, "color": "var(--chart-3)", "lj": "250,00 €", "vs": "275,00 €" },
-    "R5":   { "short": "+5%",  "name": "Regla +5 % (R5)",  "pct": "+5 %",  "mult": 1.05, "defaultMin": 4, "color": "var(--chart-1)", "lj": "262,50 €", "vs": "288,75 €" },
-    "R4":   { "short": "+25%", "name": "Regla +25 % (R4)", "pct": "+25 %", "mult": 1.25, "defaultMin": 4, "color": "var(--chart-4)", "lj": "312,50 €", "vs": "343,75 €" },
-    "R2":   { "short": "+50%", "name": "Regla +50 % (R2)", "pct": "+50 %", "mult": 1.50, "defaultMin": 4, "color": "var(--chart-5)", "lj": "375,00 €", "vs": "412,50 €" },
-    "R3":   { "short": "+60%", "name": "Regla +60 % (R3)", "pct": "+60 %", "mult": 1.60, "defaultMin": 2, "color": "var(--chart-6)", "lj": "400,00 €", "vs": "440,00 €" },
-    "R1":   { "short": "+75%", "name": "Regla +75 % (R1)", "pct": "+75 %", "mult": 1.75, "defaultMin": 5, "color": "var(--error)",   "lj": "437,50 €", "vs": "481,25 €" }
+    "R6": {
+      "short": "-10%",
+      "name": "Regla -10 % (R6)",
+      "pct": "-10 %",
+      "mult": 0.9,
+      "defaultMin": 2,
+      "color": "var(--chart-2)",
+      "lj": "225,00 €",
+      "vs": "247,50 €"
+    },
+    "BASE": {
+      "short": "0%",
+      "name": "Base 0 %",
+      "pct": "0 %",
+      "mult": 1.0,
+      "defaultMin": 2,
+      "color": "var(--chart-3)",
+      "lj": "250,00 €",
+      "vs": "275,00 €"
+    },
+    "R5": {
+      "short": "+5%",
+      "name": "Regla +5 % (R5)",
+      "pct": "+5 %",
+      "mult": 1.05,
+      "defaultMin": 4,
+      "color": "var(--chart-1)",
+      "lj": "262,50 €",
+      "vs": "288,75 €"
+    },
+    "R4": {
+      "short": "+25%",
+      "name": "Regla +25 % (R4)",
+      "pct": "+25 %",
+      "mult": 1.25,
+      "defaultMin": 4,
+      "color": "var(--chart-4)",
+      "lj": "312,50 €",
+      "vs": "343,75 €"
+    },
+    "R2": {
+      "short": "+50%",
+      "name": "Regla +50 % (R2)",
+      "pct": "+50 %",
+      "mult": 1.5,
+      "defaultMin": 4,
+      "color": "var(--chart-5)",
+      "lj": "375,00 €",
+      "vs": "412,50 €"
+    },
+    "R3": {
+      "short": "+60%",
+      "name": "Regla +60 % (R3)",
+      "pct": "+60 %",
+      "mult": 1.6,
+      "defaultMin": 2,
+      "color": "var(--chart-6)",
+      "lj": "400,00 €",
+      "vs": "440,00 €"
+    },
+    "R1": {
+      "short": "+75%",
+      "name": "Regla +75 % (R1)",
+      "pct": "+75 %",
+      "mult": 1.75,
+      "defaultMin": 5,
+      "color": "var(--error)",
+      "lj": "437,50 €",
+      "vs": "481,25 €"
+    }
   },
   "last_updated_by": "agent",
-  "updated_at": "2026-12-22T16:04:00+01:00"
+  "updated_at": "2026-12-22T19:58:00+01:00"
 }
