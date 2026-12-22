@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Casa Amaren · Panel Multi-Agente 2026-12-22 (16:04 CET)</title>
+  <title>Casa Amaren · Panel Multi-Agente</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script src="./github-sync.js"></script>
   <style>
     :root {
       --background: #f8fafc; --content: #ffffff; --card: #ffffff; --sidebar: #f1f5f9;
@@ -50,153 +51,174 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-full m-0 p-0">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
 
+    <!-- Sync / Conflict Alert Banner (hidden by default) -->
+    <div id="sync-alert-banner" class="hidden rounded-xl bg-[var(--card)] border-2 border-[var(--error)] p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs">
+      <div id="sync-alert-text" class="text-[var(--error)] font-medium"></div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="sync-reload-btn" class="px-3 py-1.5 rounded-lg font-semibold bg-[var(--error)] text-[var(--primary-foreground)] hover:opacity-90">
+          Recargar datos de GitHub
+        </button>
+        <button type="button" id="sync-alert-close" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)]">
+          Cerrar
+        </button>
+      </div>
+    </div>
+
     <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1 min-w-0">
         <div class="flex flex-wrap items-center gap-2">
           <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">
-            Sistema 5 Agentes · Live
+            Sistema 5 Agentes · JSON Sync
           </span>
-          <span class="text-xs font-mono text-[var(--muted-foreground)]">ESS02948 · Airbnb 54254818</span>
-          <span class="text-xs font-mono text-[var(--muted-foreground)]">· Corrida 2026-12-22 · 16:04 CET</span>
+          <span id="hdr-license" class="text-xs font-mono text-[var(--muted-foreground)]">ESS02948 · Airbnb 54254818</span>
+          <span id="hdr-run-ts" class="text-xs font-mono text-[var(--muted-foreground)]">· Cargando...</span>
         </div>
         <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
           Casa Amaren — Revenue Management &amp; Optimización VT
         </h1>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+        <p id="hdr-specs" class="text-xs sm:text-sm text-[var(--muted-foreground)]">
           Herrera / Bidebieta / Altza (Donostia) · 3 hab. · 1 baño + 1 aseo (1,5 baños) · Tope fijo 4 viajeros · Parking comunitario (sin plaza nominativa) · 1ª planta por escaleras
         </p>
       </div>
+
+      <!-- Sync Controls & External Links -->
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <a href="https://docs.google.com/spreadsheets/d/1WbzaKFarMW3MxnYdkNxk-vZYMpvorEgQHNlJN8NsiCE/edit" target="_blank" rel="noopener noreferrer"
-           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--link)] hover:bg-[var(--secondary)]">
-          Google Sheet (4 pestañas) ↗
+        <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-[var(--muted-foreground)]"></span>
+          <span id="sync-status-label">Solo lectura (sin token)</span>
+        </span>
+        <button type="button" id="btn-save-github" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-40" disabled>
+          Guardar en GitHub
+        </button>
+        <button type="button" id="btn-open-sync-modal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)]">
+          Configuración / Sync
+        </button>
+        <a id="hdr-sheet-link" href="https://docs.google.com/spreadsheets/d/1WbzaKFarMW3MxnYdkNxk-vZYMpvorEgQHNlJN8NsiCE/edit" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--link)] hover:bg-[var(--secondary)]">
+          Sheet ↗
         </a>
-        <a href="https://www.airbnb.es/rooms/54254818" target="_blank" rel="noopener noreferrer"
-           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)]">
-          Ver anuncio ↗
+        <a id="hdr-airbnb-link" href="https://www.airbnb.es/rooms/54254818" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)]">
+          Airbnb ↗
         </a>
       </div>
     </header>
 
-    <!-- Navigation Tabs -->
+    <!-- Navigation Tabs (7 Responsive Tabs: Resumen + Calendario + 5 Agentes) -->
     <nav class="flex overflow-x-auto no-scrollbar gap-1.5 border-b border-[var(--border)] pb-2" role="tablist" aria-label="Pestañas del panel">
-      <button type="button" data-tab="resumen" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border">
-        1. Resumen &amp; Acciones (Ag. 4)
+      <button type="button" data-tab="resumen" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border">
+        1. Resumen y Acciones
       </button>
-      <button type="button" data-tab="calendario" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border">
-        2. Calendario Precios (Reglas)
+      <button type="button" data-tab="calendario" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border">
+        2. Calendario Precios
       </button>
-      <button type="button" data-tab="compset" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border">
-        3. Compset Barrio (Ag. 1)
+      <button type="button" data-tab="agent_1" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border">
+        3. Ag. 1 · Compset
       </button>
-      <button type="button" data-tab="demanda" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border">
-        4. Radar Demanda (Ag. 2)
+      <button type="button" data-tab="agent_2" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border">
+        4. Ag. 2 · Demanda
       </button>
-      <button type="button" data-tab="fiscal" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border">
-        5. Fiscalidad &amp; Neto (Ag. 3)
+      <button type="button" data-tab="agent_3" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border">
+        5. Ag. 3 · Fiscalidad
       </button>
-      <button type="button" data-tab="anuncio" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border">
-        6. Optimizador Anuncio (Ag. 5)
+      <button type="button" data-tab="agent_4" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border">
+        6. Ag. 4 · Gobernador
+      </button>
+      <button type="button" data-tab="agent_5" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border">
+        7. Ag. 5 · Anuncio
       </button>
     </nav>
 
-    <!-- TAB 1: RESUMEN & ACCIONES (AGENTE 4) -->
-    <section id="panel-resumen" class="tab-panel space-y-5">
-      <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] border-l-4 border-l-[var(--warning)] p-4 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm font-bold tracking-wide uppercase text-[var(--warning)]">Resumen para aplicar hoy (2026-12-22 · 16:04 CET)</h2>
-          <button type="button" id="jump-calendar-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
-            Abrir Calendario Visual de Reglas →
-          </button>
+    <!-- Loading Indicator -->
+    <div id="app-loading" class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-6 text-center text-sm text-[var(--muted-foreground)]">
+      Cargando datos desde <code class="text-xs">/data/*.json</code>...
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: RESUMEN Y ACCIONES (3 BLOQUES VERTICALES)                      -->
+    <!-- ===================================================================== -->
+    <section id="panel-resumen" class="tab-panel hidden space-y-5">
+
+      <!-- BLOQUE 1: RESUMEN GENERAL -->
+      <div class="space-y-4">
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] border-l-4 border-l-[var(--warning)] p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="summary-title" class="text-sm font-bold tracking-wide uppercase text-[var(--warning)]">Bloque 1 · Resumen general</h2>
+            <button type="button" id="jump-calendar-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+              Abrir Calendario de Precios →
+            </button>
+          </div>
+          <ul id="summary-bullets" class="text-sm space-y-1 text-[var(--foreground)] list-disc pl-5"></ul>
         </div>
-        <ul class="text-sm space-y-1 text-[var(--foreground)] list-disc pl-5">
-          <li><strong>10 acciones en <code class="text-xs">Pendiente</code></strong> y <strong>10 mejoras sin coste</strong> en el Agente 5 (0 filas previas en <code class="text-xs">Aplicado/Aceptado/Descartado</code>). <strong>Nuevo hallazgo live:</strong> descuento semanal activo en <strong>Semana Santa</strong> (<em>+1 noche ahorra 138 €</em>, bajando de 2.628 € a 2.214 €).</li>
-          <li><strong>Fechas más urgentes:</strong> <strong>23 dic – 2 ene</strong> (eres el <strong>único libre</strong> en Tier 1 frente a <strong>8/8 llenos</strong> en tu barrio), <strong>3–18 ene</strong> (+53,8 % vs Mediana T1 ajust.) y <strong>23–29 mar</strong> (<strong>50 % lleno [4/8]</strong>; CMP-01 a 2.046 €).</li>
-          <li><strong>Alertas críticas:</strong> activar <strong>«Agua caliente»</strong> en Airbnb (<code class="text-xs">MEJ-007</code>, verificada aún desmarcada) y preparar el cobro aparte de la <strong>tasa turística Donostia (6,50 €/ad./n)</strong> antes del <strong>01/01/2027</strong> (BOG nº 236 aún no publica la ordenanza definitiva de Donostia).</li>
-        </ul>
+
+        <!-- KPI Cards -->
+        <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
       </div>
 
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-1">
-          <p class="text-xs text-[var(--muted-foreground)]">Brecha vs Mediana T1 (+12 %)</p>
-          <p class="text-xl font-bold font-mono tabular-nums text-[var(--error)]">+30 % a +54 %</p>
-          <p class="text-xs text-[var(--muted-foreground)]">Q1 (SS: +17,5 % vs disp.)</p>
-        </div>
-        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-1">
-          <p class="text-xs text-[var(--muted-foreground)]">Ocupación propia vs Barrio</p>
-          <p class="text-xl font-bold font-mono tabular-nums text-[var(--warning)]">0 % vs 100 %</p>
-          <p class="text-xs text-[var(--muted-foreground)]">Fin Año: único libre en T1</p>
-        </div>
-        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-1">
-          <p class="text-xs text-[var(--muted-foreground)]">Alerta Descuento Solapado</p>
-          <p class="text-xl font-bold font-mono tabular-nums text-[var(--error)]">−138 € (+1n)</p>
-          <p class="text-xs text-[var(--muted-foreground)]">Semana Santa: 2.214 €/6n</p>
-        </div>
-        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-1">
-          <p class="text-xs text-[var(--muted-foreground)]">Valoración Airbnb (86 res.)</p>
-          <p class="text-xl font-bold font-mono tabular-nums text-[var(--success)]">4,9★ · Top 10 %</p>
-          <p class="text-xs text-[var(--warning)]">Ubicación más baja: 4,7★</p>
-        </div>
-        <div class="rounded-xl bg-[var(--card)] border border-[var(--error)] p-4 space-y-1">
-          <p class="text-xs text-[var(--error)] font-semibold">Alerta Ficha / Fiscal</p>
-          <p class="text-xl font-bold font-mono tabular-nums text-[var(--error)]">Agua caliente</p>
-          <p class="text-xs text-[var(--muted-foreground)]">Sigue OFF · Tasa 01/01/27</p>
-        </div>
-      </div>
-
-      <!-- Actions Controls & Table -->
+      <!-- BLOQUE 2: ACCIONES IMPORTANTES (OPERATIVA Y GESTIÓN · SIN PRECIOS) -->
       <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h3 class="text-base font-bold text-[var(--foreground)]">Acciones Pendientes (Agente 4 — Gobernador)</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Estado maestro en Google Sheets; aquí puedes llevar tu control local en navegador.</p>
+            <h2 class="text-base font-bold text-[var(--foreground)]">Bloque 2 · Acciones importantes (Operativa y gestión)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Tareas prioritarias de ficha, normativa, check-in, mantenimiento y mensajería (sin cambios de precio). Se guardan en <code class="text-xs">data/tasks.json</code>.
+            </p>
           </div>
-          <div class="flex flex-wrap gap-1.5" id="act-filters">
-            <button type="button" data-filter="all" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Todas (10)</button>
-            <button type="button" data-filter="urgente" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Urgentes</button>
-            <button type="button" data-filter="q1" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Corto plazo Q1</button>
-            <button type="button" data-filter="hito" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Picos 2027</button>
-            <button type="button" data-filter="fiscal" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Fiscal / Ficha</button>
+          <div class="flex flex-wrap items-center gap-1.5" id="task-filters">
+            <button type="button" data-task-filter="all" class="task-filter px-2.5 py-1 rounded-md text-xs font-medium border">Todas</button>
+            <button type="button" data-task-filter="pending" class="task-filter px-2.5 py-1 rounded-md text-xs font-medium border">Pendientes</button>
+            <button type="button" data-task-filter="done" class="task-filter px-2.5 py-1 rounded-md text-xs font-medium border">Hechas</button>
+            <button type="button" id="btn-toggle-new-task" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90">
+              + Nueva tarea
+            </button>
           </div>
         </div>
-        <div id="act-progress" class="text-xs text-[var(--muted-foreground)]"></div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs min-w-[780px]">
-            <thead>
-              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] uppercase">
-                <th class="py-2 pr-3 font-semibold">ID</th>
-                <th class="py-2 pr-3 font-semibold">Rango / Noches</th>
-                <th class="py-2 pr-3 font-semibold">Motivo / Evento / Compset</th>
-                <th class="py-2 pr-3 font-semibold">Regla actual → propuesta</th>
-                <th class="py-2 pr-3 font-semibold">Precio L-J / V-S</th>
-                <th class="py-2 font-semibold">Estado</th>
-              </tr>
-            </thead>
-            <tbody id="act-tbody" class="divide-y divide-[var(--border)]"></tbody>
-          </table>
-        </div>
+
+        <!-- Quick Add Operational Task Form -->
+        <form id="new-task-form" class="hidden rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+          <input id="nt-title" type="text" required placeholder="Ej: Revisar cerradura inteligente antes del check-in..." class="sm:col-span-5 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-[var(--foreground)]" />
+          <select id="nt-cat" class="sm:col-span-3 rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-[var(--foreground)]">
+            <option value="Operativa / Check-in">Operativa / Check-in</option>
+            <option value="Mantenimiento">Mantenimiento</option>
+            <option value="Mensajería">Mensajería</option>
+            <option value="Ficha / Alerta crítica">Ficha / Alerta crítica</option>
+            <option value="Fiscal / Gestión">Fiscal / Gestión</option>
+          </select>
+          <select id="nt-prio" class="sm:col-span-2 rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-[var(--foreground)]">
+            <option value="Crítica">Crítica</option>
+            <option value="Alta" selected>Alta</option>
+            <option value="Media">Media</option>
+          </select>
+          <button type="submit" class="sm:col-span-2 px-3 py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+            Añadir
+          </button>
+        </form>
+
+        <div id="tasks-progress" class="text-xs text-[var(--muted-foreground)]"></div>
+        <div id="tasks-list" class="space-y-2"></div>
       </div>
 
-      <!-- Note on 10-14 Mar and Aug 2027 -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-1">
-          <h4 class="text-sm font-semibold text-[var(--foreground)]">Auditoría 10–14 mar 2027 (Regla 6 · sin cambio hoy)</h4>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Pese al Simposium Funerario (10–11 mar), dFERIA (13–18 mar), Diálogos de Cocina (15–16 mar) y Euskadiko Orkestra «AMERIKA» (15–17 mar), el barrio presenta <strong>0 % de ocupación (0/8)</strong> y la Mediana Tier 1 ajust. (+12 %) es <strong>215,69 €/n</strong> (rango 188–260 €). Tu precio actual total (<strong>280,50 €/n</strong>) mantiene un +30,0 % de prima. Se mantiene Regla 6 (-10 %, suelo 225 €).
-          </p>
+      <!-- BLOQUE 3: PRINCIPALES CAMBIOS DE PRECIO SUGERIDOS (COMPACTO + VER EN CALENDARIO) -->
+      <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">Bloque 3 · Principales cambios de precio sugeridos</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Ajustes de tarifa pendientes propuestos por el Agente 4. Toca <strong>«Ver en calendario»</strong> para gestionarlos directamente en su fecha.
+            </p>
+          </div>
+          <button type="button" id="jump-agent4-btn" class="text-xs font-semibold text-[var(--link)] hover:underline shrink-0">
+            Abrir Ag. 4 · Gobernador completo →
+          </button>
         </div>
-        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-1">
-          <h4 class="text-sm font-semibold text-[var(--foreground)]">Vigilar techo en agosto 2027 (Regla 1 +75 %)</h4>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            El precio V–S actual (<strong>481,25 €</strong>) supera tu techo declarado de <strong>440 €</strong>. Sumando 10 % IVA y el posible recargo de verano del +50 % en la tasa turística (hasta 39 €/n para 4 adultos), el coste percibido rondaría <strong>570 €/noche</strong>. Sin cambio hoy (8 meses vista), pero revisar pickup en Q1 2027 y confirmar 0 % de solape con descuentos semanales.
-          </p>
-        </div>
+        <div id="pricing-summary-list" class="divide-y divide-[var(--border)]"></div>
       </div>
     </section>
 
-    <!-- TAB 2: CALENDARIO VISUAL DE PRECIOS Y REGLAS (MÉTODO AIRBNB) -->
+    <!-- ===================================================================== -->
+    <!-- TAB 2: CALENDARIO VISUAL DE PRECIOS Y REGLAS (DISEÑO INTACTO)         -->
+    <!-- ===================================================================== -->
     <section id="panel-calendario" class="tab-panel hidden space-y-4">
       <!-- Intro + Rule Set Legend -->
       <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
@@ -282,13 +304,16 @@
       </div>
     </section>
 
-    <!-- TAB 3: COMPSET BARRIO (AGENTE 1) -->
-    <section id="panel-compset" class="tab-panel hidden space-y-5">
+    <!-- ===================================================================== -->
+    <!-- TAB 3: AGENTE 1 — COMPSET BARRIO                                      -->
+    <!-- ===================================================================== -->
+    <section id="panel-agent_1" class="tab-panel hidden space-y-5">
+      <div id="ag1-header"></div>
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="lg:col-span-2 rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-bold text-[var(--foreground)]">Comparativa €/noche (4 pax, total con impuestos)</h2>
+              <h3 class="text-base font-bold text-[var(--foreground)]">Comparativa €/noche (4 pax, total con impuestos)</h3>
               <p class="text-xs text-[var(--muted-foreground)]">Casa Amaren vs Mediana Tier 1 (2h y ajustada +12 % por 3ª hab.), incluyendo Semana Santa (6n).</p>
             </div>
             <div class="flex flex-wrap items-center gap-3 text-xs">
@@ -305,7 +330,7 @@
 
         <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
           <div>
-            <h2 class="text-base font-bold text-[var(--foreground)]">Ocupación zona (T1 + T2, n=8)</h2>
+            <h3 class="text-base font-bold text-[var(--foreground)]">Ocupación zona (T1 + T2, n=8)</h3>
             <p class="text-xs text-[var(--muted-foreground)]">Solo Tier 1 fija precio; Tier 2 mide ocupación real de Herrera/Bidebieta/Altza.</p>
           </div>
           <div id="occupancy-bars" class="space-y-3"></div>
@@ -315,17 +340,17 @@
       <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h3 class="text-base font-bold text-[var(--foreground)]">Directorio Compset — Herrera / Bidebieta / Altza (8 activos)</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Verificado en vivo 16:04 CET: los 8 siguen activos ≥4,65★. Tier 1 aplica Plan B (2h + parking + 12 %).</p>
+            <h3 class="text-base font-bold text-[var(--foreground)]">Directorio Compset — Herrera / Bidebieta / Altza</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Puedes aprobar o descartar competidores (se guarda en <code class="text-xs">agents_state.json</code>).</p>
           </div>
           <div class="flex flex-wrap gap-1.5" id="cmp-filters">
-            <button type="button" data-tier="all" class="cmp-filter px-2.5 py-1 rounded-md text-xs font-medium border">Todos (8)</button>
-            <button type="button" data-tier="T1" class="cmp-filter px-2.5 py-1 rounded-md text-xs font-medium border">Tier 1 · Precio (4)</button>
-            <button type="button" data-tier="T2" class="cmp-filter px-2.5 py-1 rounded-md text-xs font-medium border">Tier 2 · Ocupación (4)</button>
+            <button type="button" data-tier="all" class="cmp-filter px-2.5 py-1 rounded-md text-xs font-medium border">Todos</button>
+            <button type="button" data-tier="T1" class="cmp-filter px-2.5 py-1 rounded-md text-xs font-medium border">Tier 1 · Precio</button>
+            <button type="button" data-tier="T2" class="cmp-filter px-2.5 py-1 rounded-md text-xs font-medium border">Tier 2 · Ocupación</button>
           </div>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs min-w-[980px]">
+          <table class="w-full text-left border-collapse text-xs min-w-[1040px]">
             <thead>
               <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] uppercase">
                 <th class="py-2 pr-2 font-semibold">ID / Tier</th>
@@ -338,35 +363,25 @@
                 <th class="py-2 pr-2 font-semibold">Invierno (3n)</th>
                 <th class="py-2 pr-2 font-semibold">Clave mar (4n)</th>
                 <th class="py-2 pr-2 font-semibold">San José (3n)</th>
-                <th class="py-2 font-semibold">Fin Año / S. Santa</th>
+                <th class="py-2 pr-2 font-semibold">Fin Año / S. Santa</th>
+                <th class="py-2 font-semibold">Estado</th>
               </tr>
             </thead>
             <tbody id="cmp-tbody" class="divide-y divide-[var(--border)]"></tbody>
           </table>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-xs text-[var(--muted-foreground)]">
-          <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3">
-            <strong class="text-[var(--foreground)]">Nota de calidad (CMP-03):</strong>
-            <span class="block mt-1">
-              Airbnb muestra en <code class="text-xs">Atari Patio</code> el aviso <em>«entre el 10 % de los menos populares»</em> (Ubicación 4,4★), aunque mantiene 4,74★ global (≥4,65★). Se mantiene activo en vigilancia.
-            </span>
-          </div>
-          <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3">
-            <strong class="text-[var(--foreground)]">Reserva opcional colindantes (3h + parking):</strong>
-            <span class="block mt-1">
-              Intxaurrondo/Etzieta <code class="text-xs">49231950</code> (4,71★, 115 res.) · Intxaurrondo <code class="text-xs">30230233</code> (4,91★, 148 res.) · Ulia/Ategorrieta <code class="text-xs">1127491989260973939</code> (4,87★, 31 res.). Próximo rastreo mensual: <strong>enero 2027</strong>.
-            </span>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- TAB 4: RADAR DEMANDA (AGENTE 2) -->
-    <section id="panel-demanda" class="tab-panel hidden space-y-4">
+    <!-- ===================================================================== -->
+    <!-- TAB 4: AGENTE 2 — RADAR DEMANDA                                       -->
+    <!-- ===================================================================== -->
+    <section id="panel-agent_2" class="tab-panel hidden space-y-4">
+      <div id="ag2-header"></div>
       <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-[var(--foreground)]">Radar de Demanda y Festividades — Donostia 2026–2027</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Incluye novedades live: <strong>Fito &amp; Fitipaldis Kursaal (30/04) + Derbi Vasco RS–Athletic (02/05)</strong>, <strong>La La Love You (28/01)</strong> y cartel <strong>Jazzaldia 2027</strong>.</p>
+          <h3 class="text-base font-bold text-[var(--foreground)]">Eventos y Festividades Detectados (Donostia 2026–2027)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Valida o descarta eventos y salta directamente a su fecha en el calendario.</p>
         </div>
         <div class="flex flex-wrap gap-1.5" id="evt-filters">
           <button type="button" data-impact="all" class="evt-filter px-2.5 py-1 rounded-md text-xs font-medium border">Todos</button>
@@ -378,52 +393,12 @@
       <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
-    <!-- TAB 5: FISCALIDAD & NETO (AGENTE 3) -->
-    <section id="panel-fiscal" class="tab-panel hidden space-y-5">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] border-l-4 border-l-[var(--error)] p-4 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[var(--foreground)]">Tasa Turística Donostia (01/01/2027)</h3>
-            <span class="px-2 py-0.5 rounded text-xs font-medium bg-[var(--error)] text-[var(--primary-foreground)]">Vigor en 10 días</span>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Confirmada en acta oficial del <strong>Pleno 17/12/2026 (<code class="text-xs">donostia.eus</code>)</strong> la aprobación definitiva de la ordenanza turística y del IBI (+2,3 %), pendiente solo de publicación en el BOG. El <strong>HUB de Diputación de Gipuzkoa</strong> confirma <strong>Norma Foral 3/2026</strong> desde <strong>01/01/2027</strong>: <strong>6,50 €/ad./n</strong> (tope 6n), autoliquidación trimestral y exención reservas &lt;05/02/2026 (<code class="text-xs">info.hubturismoa@gipuzkoa.eus</code>).
-          </p>
-          <p class="text-xs text-[var(--foreground)]"><strong>Impacto si se absorbiera:</strong> −11,6 % a −12,7 % sobre base 225 €. <strong>Acción:</strong> cobrar siempre aparte.</p>
-        </div>
-
-        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] border-l-4 border-l-[var(--warning)] p-4 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[var(--foreground)]">IVA 10 % (RDL 29/2026 · Gipuzkoa)</h3>
-            <span class="px-2 py-0.5 rounded text-xs font-medium bg-[var(--warning)] text-[var(--primary-foreground)]">Activo 01/12/2026</span>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Suprime la exención de IVA para estancias ≤30 noches en viviendas no habituales (fuentes: AEAT / adaptación foral en Gipuzkoa confirmada dic 2026). Tu anuncio en Airbnb <strong>ya suma +10 % desglosado</strong> al huésped.
-          </p>
-          <p class="text-xs text-[var(--foreground)]"><strong>Acción:</strong> confirmar con asesoría en Gipuzkoa transferencia del +10 %, alta censal, TicketBAI, deducción IVA soportado e inversión sujeto pasivo (Mod. 349).</p>
-        </div>
-
-        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] border-l-4 border-l-[var(--primary)] p-4 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[var(--foreground)]">Comisión única Airbnb (15,5 %)</h3>
-            <span class="px-2 py-0.5 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">Transición 2026–27</span>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Airbnb unifica las comisiones en una tarifa única del <strong>15,5 % solo para anfitriones</strong> (aplicada sobre noches + limpieza; 09/03/2027 para cuentas conectadas a PMS). En tu anuncio no figura comisión aparte al huésped.
-          </p>
-          <p class="text-xs text-[var(--foreground)]"><strong>Impacto neto:</strong> −12,89 % si antes pagabas 3 %. Tu suelo bruto de 225 € deja <strong>190,13 €</strong> tras comisión Airbnb (antes de IRPF/gastos).</p>
-        </div>
-
-        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] border-l-4 border-l-[var(--chart-4)] p-4 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[var(--foreground)]">Política 24h, IBI y NRUA</h3>
-            <span class="px-2 py-0.5 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">Informativo</span>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Periodo de <strong>cancelación gratuita de 24 h</strong> en reservas con antelación; precio total visible en UE. El Supremo anuló parcialmente el NRUA estatal (mayo 2026), manteniéndose vigente el registro vasco <strong>ESS02948</strong> y la exclusión de VUT activas del recargo IBI 150 % en Donostia 2027.
-          </p>
-        </div>
-      </div>
+    <!-- ===================================================================== -->
+    <!-- TAB 5: AGENTE 3 — FISCALIDAD & NETO                                   -->
+    <!-- ===================================================================== -->
+    <section id="panel-agent_3" class="tab-panel hidden space-y-5">
+      <div id="ag3-header"></div>
+      <div id="fiscal-alerts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
 
       <!-- Interactive Net Profit Simulator -->
       <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
@@ -503,11 +478,55 @@
       </div>
     </section>
 
-    <!-- TAB 6: OPTIMIZADOR ANUNCIO (AGENTE 5) -->
-    <section id="panel-anuncio" class="tab-panel hidden space-y-5">
+    <!-- ===================================================================== -->
+    <!-- TAB 6: AGENTE 4 — GOBERNADOR & PRECIOS                                -->
+    <!-- ===================================================================== -->
+    <section id="panel-agent_4" class="tab-panel hidden space-y-5">
+      <div id="ag4-header"></div>
+
+      <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-[var(--foreground)]">Propuestas de Tarifa y Estancia Mínima (Agente 4)</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Aprueba, descarta o marca como aplicadas (se guarda en <code class="text-xs">calendar_pricing.json</code> y respeta tus decisiones).</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="act-filters">
+            <button type="button" data-filter="all" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Todas</button>
+            <button type="button" data-filter="urgente" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Urgentes</button>
+            <button type="button" data-filter="q1" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Corto plazo Q1</button>
+            <button type="button" data-filter="hito" class="act-filter px-2.5 py-1 rounded-md text-xs font-medium border">Picos 2027</button>
+          </div>
+        </div>
+        <div id="act-progress" class="text-xs text-[var(--muted-foreground)]"></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs min-w-[820px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] uppercase">
+                <th class="py-2 pr-3 font-semibold">ID</th>
+                <th class="py-2 pr-3 font-semibold">Rango / Noches</th>
+                <th class="py-2 pr-3 font-semibold">Motivo / Evento / Compset</th>
+                <th class="py-2 pr-3 font-semibold">Regla actual → propuesta</th>
+                <th class="py-2 pr-3 font-semibold">Precio L-J / V-S</th>
+                <th class="py-2 font-semibold">Estado / Calendario</th>
+              </tr>
+            </thead>
+            <tbody id="act-tbody" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="ag4-audit-notes" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 7: AGENTE 5 — OPTIMIZADOR ANUNCIO                                 -->
+    <!-- ===================================================================== -->
+    <section id="panel-agent_5" class="tab-panel hidden space-y-5">
+      <div id="ag5-header"></div>
+
       <div class="rounded-xl bg-[var(--card)] border border-[var(--error)] border-l-4 border-l-[var(--error)] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div class="space-y-0.5">
-          <h2 class="text-sm font-bold text-[var(--error)]">CRÍTICO · MEJ-007: «Agua caliente» SIGUE desmarcada (verificado 16:04 CET)</h2>
+          <h3 class="text-sm font-bold text-[var(--error)]">CRÍTICO · MEJ-007: «Agua caliente» SIGUE desmarcada</h3>
           <p class="text-xs text-[var(--muted-foreground)]">
             Airbnb muestra el aviso literal: <em>«Antes de reservar, ten en cuenta que este alojamiento no ofrece agua caliente y aire acondicionado.»</em> Actívala hoy en <strong>Anuncio → Servicios → Básicos</strong> (cambio 0 €, impacto inmediato).
           </p>
@@ -516,11 +535,9 @@
       </div>
 
       <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base font-bold text-[var(--foreground)]">Auditoría de Valoraciones — Casa Amaren (4,9★ · 86 reseñas)</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Sin reseñas nuevas desde Doina (nov 2026). Foco principal: subir <strong>Ubicación (4,7)</strong>.</p>
-          </div>
+        <div>
+          <h3 class="text-base font-bold text-[var(--foreground)]">Auditoría de Valoraciones — Casa Amaren (4,9★ · 86 reseñas)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Foco principal: subir <strong>Ubicación (4,7)</strong>.</p>
         </div>
         <div id="subscores-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
       </div>
@@ -532,7 +549,7 @@
             <p id="mej-progress" class="text-xs text-[var(--muted-foreground)]"></p>
           </div>
           <div class="flex flex-wrap gap-1.5" id="mej-filters">
-            <button type="button" data-block="all" class="mej-filter px-2.5 py-1 rounded-md text-xs font-medium border">Todos (10)</button>
+            <button type="button" data-block="all" class="mej-filter px-2.5 py-1 rounded-md text-xs font-medium border">Todos</button>
             <button type="button" data-block="Bloque 1" class="mej-filter px-2.5 py-1 rounded-md text-xs font-medium border">B1 · Título</button>
             <button type="button" data-block="Bloque 2" class="mej-filter px-2.5 py-1 rounded-md text-xs font-medium border">B2 · Descripción</button>
             <button type="button" data-block="Bloque 3" class="mej-filter px-2.5 py-1 rounded-md text-xs font-medium border">B3 · Fotos</button>
@@ -544,467 +561,244 @@
     </section>
 
     <footer class="pt-3 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs text-[var(--muted-foreground)]">
-      <span>Casa Amaren · Protocolo automático 5 agentes (<code class="text-xs">revenue-management-casa-amaren</code>) · 2026-12-22 16:04 CET</span>
+      <span id="ftr-info">Casa Amaren · Cerebro JSON + GitHub REST API (<code class="text-xs">/data/*.json</code>)</span>
       <span>Solo lectura en Airbnb · Ningún precio ni texto modificado sin aprobación humana.</span>
     </footer>
   </div>
 
+  <!-- ======================================================================= -->
+  <!-- MODAL: CONFIGURACIÓN / SYNC CON GITHUB                                  -->
+  <!-- ======================================================================= -->
+  <div id="sync-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(15, 23, 42, 0.65);">
+    <div class="w-full max-w-md rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+        <div>
+          <h2 class="text-base font-bold text-[var(--foreground)]">Configuración / Sync (GitHub REST API)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Guarda tus decisiones directamente en <code class="text-xs">/data/*.json</code>.</p>
+        </div>
+        <button type="button" id="btn-close-sync-modal" class="px-2 py-1 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="space-y-1">
+            <span class="font-medium text-[var(--foreground)] block">Owner</span>
+            <input id="cfg-owner" type="text" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-[var(--foreground)] font-mono" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-medium text-[var(--foreground)] block">Repo</span>
+            <input id="cfg-repo" type="text" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-[var(--foreground)] font-mono" />
+          </label>
+        </div>
+        <label class="space-y-1 block">
+          <span class="font-medium text-[var(--foreground)] block">Branch</span>
+          <input id="cfg-branch" type="text" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-[var(--foreground)] font-mono" />
+        </label>
+        <label class="space-y-1 block">
+          <span class="font-medium text-[var(--foreground)] block">GitHub Personal Access Token (Fine-Grained)</span>
+          <input id="cfg-token" type="password" autocomplete="off" placeholder="github_pat_..." class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-[var(--foreground)] font-mono" />
+          <span class="text-[11px] text-[var(--muted-foreground)] block leading-relaxed">
+            Crea un Fine-Grained PAT limitado únicamente a este repo con permiso <strong>Contents: Read &amp; Write</strong>. El token se guarda <strong>solo en el localStorage de este navegador</strong> y nunca en el código.
+          </span>
+        </label>
+        <div id="cfg-test-msg" class="hidden rounded-lg p-2.5 border text-xs"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs">
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-test-sync" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium hover:bg-[var(--secondary)]">
+            Probar conexión
+          </button>
+          <button type="button" id="btn-clear-token" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--error)] hover:bg-[var(--secondary)]">
+            Borrar token
+          </button>
+        </div>
+        <button type="button" id="btn-save-sync-cfg" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90">
+          Guardar config
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const ACCIONES = [
-      {
-        id: "ACT-001", range: "2026-12-23 a 2027-01-02", nights: 11, tags: ["urgente", "q1"],
-        reason: "URGENTE Fin de Año + R. Sociedad–Osasuna (02/01): Propio ÚNICO libre en T1 (1.492 €/4n, rebajado desde 1.757 €) vs 100 % lleno (8/8) en el barrio. Mín. 4n frena last-minute.",
-        rule: "Regla 4 (+25 %, mín. 4n) → Regla 5 (+5 %, bajar mín. a 2n; si sigue libre el 26/12 pasar a Base)",
-        price: "262,50 € / 288,75 €",
-        tax: "IVA 10 % + Tasa 6,50 €/ad./n desde 01/01"
-      },
-      {
-        id: "ACT-002", range: "2027-01-03 a 2027-01-18", nights: 16, tags: ["urgente", "q1"],
-        reason: "Reyes (05–06/01) y pos-Reyes: Propio 1.348 €/4n (336,88 €/n, +53,8 % vs Mediana T1 ajust. 219,04 €). Occ. zona: 12,5 % (1/8).",
-        rule: "Regla 5 / +25 % Reyes (mín. 4n) → Regla 6 (-10 %, mín. 2n)",
-        price: "225,00 € / 247,50 €",
-        tax: "IVA 10 % + Tasa aparte (suelo 225 €)"
-      },
-      {
-        id: "ACT-003", range: "2027-01-19 a 2027-01-21", nights: 3, tags: ["q1"],
-        reason: "Tamborrada (mié 20/01, 5/5): Propio 908 €/3n (302,50 €/n, +33,9 % vs Mediana T1 ajust. 225,89 €). Occ. zona: 0 % (2 bloq. 4n).",
-        rule: "Base (0 %, mín. 2n) → Regla 5 (+5 %, mín. 2n; subir a 3n si zona >50 %)",
-        price: "262,50 € (L-J)",
-        tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
-      },
-      {
-        id: "ACT-004", range: "2027-01-22 a 2027-02-28", nights: 38, tags: ["q1"],
-        reason: "Valle invierno (Carnavales + Ópera Kursaal 03/02 + Vac. Francia C/A/B + Congresos): Propio 963 €/3n (+44,3 % vs Mediana T1 ajust. 222,32 €). Occ. zona: 12,5 %.",
-        rule: "Base (0 %, mín. 2n) → Regla 6 (-10 %, mín. 2n)",
-        price: "225,00 € / 247,50 €",
-        tax: "IVA 10 % + Tasa aparte (suelo 225 €)"
-      },
-      {
-        id: "ACT-005", range: "2027-03-19 a 2027-03-22", nights: 4, tags: ["q1", "urgente"],
-        reason: "Puente San José + SIGN Miramar + Derbi Vasco RS–Alavés (21/03, 4/5): Propio 1.032 €/3n (+43,4 % vs T1 ajust. 239,72 €; techo T1 360,64 €) y mín. 2n.",
-        rule: "~+25 % (mín. 2n) → Regla 4 (+25 %, subir a mín. 3n)",
-        price: "312,50 € / 343,75 €",
-        tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
-      },
-      {
-        id: "ACT-006", range: "2027-03-23 a 2027-03-29", nights: 7, tags: ["q1", "urgente"],
-        reason: "URGENTE DESCUENTO SOLAPADO — Semana Santa (5/5): 50 % lleno (4/8). T1 disp.: CMP-01 2.046 € (adj 382/n) y CMP-02 1.320 € (adj 246/n). Propio muestra 2.214 € (orig. 2.628 €) con aviso '+1n ahorra 138 €'.",
-        rule: "Promo semanal activa → Confirmar Regla 4 (+25 %, mín. 4n) y DESACTIVAR descuento semanal en picos",
-        price: "312,50 € / 343,75 €",
-        tax: "IVA 10 % + Tasa aparte (tope 6n)"
-      },
-      {
-        id: "ACT-007", range: "2027-09-17 a 2027-09-25", nights: 9, tags: ["hito"],
-        reason: "75º Zinemaldia 2027 (Foro Industria 21–23/09 confirmado, 5/5). Blindar 75º aniversario.",
-        rule: "Sin regla dedicada → Regla 2 (+50 %, mín. 4n)",
-        price: "375,00 € / 412,50 €",
-        tax: "IVA 10 % + Tasa aparte (tope 6n)"
-      },
-      {
-        id: "ACT-008", range: "2027-10-03 a 2027-10-12", nights: 10, tags: ["hito"],
-        reason: "Gastronomika (04–06/10) + Nuevo Festivo Euskadi (jue 07/10) + Macropuente Hispanidad (mar 12/10) (5/5).",
-        rule: "Sin regla dedicada → Regla 2 (+50 %, mín. 4n; 08–12/10 Regla 4 o 2)",
-        price: "375,00 € / 412,50 €",
-        tax: "IVA 10 % + Tasa aparte (tope 6n)"
-      },
-      {
-        id: "ACT-009", range: "2027-11-11 a 2027-11-15", nights: 5, tags: ["hito"],
-        reason: "62ª Behobia–San Sebastián (dom 14/11, 28.000 corredores, 5/5). Mín. 2n actual permite bloqueos cortos.",
-        rule: "Regla 3 (+60 %, mín. 2n) → Regla 3 mod. (+60 %, mín. 3n)",
-        price: "400,00 € / 440,00 €",
-        tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
-      },
-      {
-        id: "ACT-010", range: "2027-01-01 a 2027-12-31", nights: 365, tags: ["urgente", "fiscal"],
-        reason: "URGENTE FISCAL / FICHA: Donostia aún pendiente en BOG tras Pleno 17/12; HUB Gipuzkoa confirma vigor 01/01/2027. Validar IVA 10 % + TicketBAI + comisión 15,5 %, desactivar promo semanal en picos y activar MEJ-007 ('Agua caliente').",
-        rule: "Sin cobro tasa aparte / 'Agua caliente' OFF → Tasa aparte + auditoría + Mejoras_Anuncio",
-        price: "Protege -11,6 a -12,9 % neto",
-        tax: "Tasa aparte + IVA 10 % (tope fijo 4 pax, 1,5 baños)"
+    /* =========================================================================
+       GLOBAL APPLICATION STATE (JSON-DRIVEN BRAIN)
+       ========================================================================= */
+    const DATA_PATHS = {
+      config: "data/config.json",
+      calendar: "data/calendar_pricing.json",
+      tasks: "data/tasks.json",
+      agents: "data/agents_state.json"
+    };
+
+    const APP = {
+      config: null,
+      calendar: null,
+      tasks: null,
+      agents: null,
+      dirtyFiles: new Set(),
+      syncState: "readonly", // readonly | synced | dirty | saving
+      activeTab: "resumen",
+      taskFilter: "all",
+      actFilter: "all",
+      cmpFilter: "all",
+      evtFilter: "all",
+      mejFilter: "all",
+      calMonthIdx: 0,
+      calMode: "all",
+      selectedIso: "2026-12-23"
+    };
+
+    const STATUS_LABELS = {
+      pending: "Pendiente",
+      approved: "Aprobado",
+      done: "Hecho / Aplicado",
+      rejected: "Descartado"
+    };
+
+    function nowIso() {
+      return new Date().toISOString();
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function markDirty(fileKey) {
+      APP.dirtyFiles.add(fileKey);
+      if (APP[fileKey]) {
+        APP[fileKey].last_updated_by = "web";
+        APP[fileKey].updated_at = nowIso();
       }
-    ];
+      updateSyncUI();
+    }
 
-    /* === CALENDAR RULE DEFINITIONS (YOUR AIRBNB % METHOD) === */
-    const RULE_DEFS = {
-      R6:   { short: "-10%", name: "Regla -10 % (R6)",  pct: "-10 %", mult: 0.90, defaultMin: 2, color: "var(--chart-2)", lj: "225,00 €", vs: "247,50 €" },
-      BASE: { short: "0%",   name: "Base 0 %",          pct: "0 %",   mult: 1.00, defaultMin: 2, color: "var(--chart-3)", lj: "250,00 €", vs: "275,00 €" },
-      R5:   { short: "+5%",  name: "Regla +5 % (R5)",   pct: "+5 %",  mult: 1.05, defaultMin: 4, color: "var(--chart-1)", lj: "262,50 €", vs: "288,75 €" },
-      R4:   { short: "+25%", name: "Regla +25 % (R4)",  pct: "+25 %", mult: 1.25, defaultMin: 4, color: "var(--chart-4)", lj: "312,50 €", vs: "343,75 €" },
-      R2:   { short: "+50%", name: "Regla +50 % (R2)",  pct: "+50 %", mult: 1.50, defaultMin: 4, color: "var(--chart-5)", lj: "375,00 €", vs: "412,50 €" },
-      R3:   { short: "+60%", name: "Regla +60 % (R3)",  pct: "+60 %", mult: 1.60, defaultMin: 2, color: "var(--chart-6)", lj: "400,00 €", vs: "440,00 €" },
-      R1:   { short: "+75%", name: "Regla +75 % (R1)",  pct: "+75 %", mult: 1.75, defaultMin: 5, color: "var(--error)",   lj: "437,50 €", vs: "481,25 €" }
-    };
+    function updateSyncUI() {
+      const hasToken = window.GitHubSync.hasToken();
+      const badge = document.getElementById("sync-status-badge");
+      const dot = document.getElementById("sync-status-dot");
+      const label = document.getElementById("sync-status-label");
+      const saveBtn = document.getElementById("btn-save-github");
 
-    /* Ordered blocks: compares YOUR current Airbnb rule/min/promo vs RECOMMENDED automatically */
-    const CAL_BLOCKS = [
-      {
-        start: "2026-12-22", end: "2026-12-22",
-        curRule: "R4", curMin: 4, curLabel: "+25% (mín. 4n)", promoOverlap: false,
-        rule: "R4", minNights: 4, actId: null, warn: null,
-        instruction: "Fecha de hoy (cierre en curso). Empieza los cambios a partir de mañana 23 dic.",
-        event: "Navidad / Pre-Olentzero (4/5)", impact: 4,
-        compset: "Barrio 75 %+ ocupado", tax: "IVA 10 % activo (sin tasa turística hasta 01/01/2027)"
-      },
-      {
-        start: "2026-12-23", end: "2027-01-02",
-        curRule: "R4", curMin: 4, curLabel: "+25% (mín. 4n)", promoOverlap: false,
-        rule: "R5", minNights: 2, actId: "ACT-001", warn: "Si sigue libre el 26/12, pasar a Base 0% (2n)",
-        instruction: "En Airbnb: selecciona del 23 dic al 2 ene → cambia de +25% (4n) a +5% y baja estancia mínima a 2 noches (si sigue libre el 26/12, pasa a Base 0% · 2n).",
-        event: "Navidad, Fin de Año y Real Sociedad–Osasuna (02/01) (5/5)", impact: 5,
-        compset: "100 % lleno (8/8) en el barrio · Eres el único libre en Tier 1", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte desde 01/01/2027"
-      },
-      {
-        start: "2027-01-03", end: "2027-01-09",
-        curRule: "R5", curMin: 4, curLabel: "+5% / +25% Reyes (mín. 4n)", promoOverlap: false,
-        rule: "R6", minNights: 2, actId: "ACT-002", warn: null,
-        instruction: "En Airbnb: selecciona del 3 al 18 ene → cambia a -10% (mín. 2 noches) para acercarte a la Mediana Tier 1 ajustada (219 €/n).",
-        event: "Cabalgata y Día de Reyes (5–6 ene, 3/5)", impact: 3,
-        compset: "Mediana T1 ajust.: 219,04 €/n (rango 183–236 €) · Occ. zona: 12,5 % (1/8)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte (suelo 225 € protegido)"
-      },
-      {
-        start: "2027-01-10", end: "2027-01-18",
-        curRule: "BASE", curMin: 2, curLabel: "0% Base (mín. 2n)", promoOverlap: false,
-        rule: "R6", minNights: 2, actId: "ACT-002", warn: null,
-        instruction: "En Airbnb: incluye del 10 al 18 ene en el mismo bloque -10% (mín. 2 noches); barrio al 0 % de ocupación.",
-        event: "Pos-Reyes / Euskadiko Orkestra «Bach Inspirazio» (11–14 ene)", impact: 2,
-        compset: "Ref. T1 ajust.: ~219–226 €/n · Occ. zona: 0 % (0/8)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte (suelo 225 € protegido)"
-      },
-      {
-        start: "2027-01-19", end: "2027-01-21",
-        curRule: "BASE", curMin: 2, curLabel: "0% Base (mín. 2n)", promoOverlap: false,
-        rule: "R5", minNights: 2, actId: "ACT-003", warn: null,
-        instruction: "En Airbnb: selecciona del 19 al 21 ene (Tamborrada) → sube de Base 0% a +5% (mín. 2 noches; subir a 3n si la zona supera el 50 %).",
-        event: "TAMBORRADA — Día de San Sebastián (mié 20 ene) (5/5)", impact: 5,
-        compset: "Mediana T1 ajust.: 225,89 €/n (rango 172–262 €) · Occ. zona: 0 % (2 bloq. 4n)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
-      },
-      {
-        start: "2027-01-22", end: "2027-02-28",
-        curRule: "BASE", curMin: 2, curLabel: "0% Base (mín. 2n)", promoOverlap: false,
-        rule: "R6", minNights: 2, actId: "ACT-004", warn: null,
-        instruction: "En Airbnb: selecciona del 22 ene al 28 feb → cambia de Base 0% a -10% (mín. 2 noches) para activar reservas en temporada valle (+44 % por encima hoy).",
-        event: "Languages Lanean (28–29 ene), Carnavales (4–9 feb), Vac. Francia A/B/C y RS–Elche (28 feb) (3/5)", impact: 3,
-        compset: "Mediana T1 ajust.: 222,32 €/n (rango 191–266 €) · Occ. zona: 12,5 % (1/8)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte (suelo 225 €)"
-      },
-      {
-        start: "2027-03-01", end: "2027-03-18",
-        curRule: "R6", curMin: 2, curLabel: "-10% (mín. 2n)", promoOverlap: false,
-        rule: "R6", minNights: 2, actId: null, warn: null,
-        instruction: "Cuadra con tu Airbnb: mantén -10% (mín. 2 noches); barrio al 0 % de ocupación.",
-        event: "Congreso Bici (4–7 mar), Simposium (10–11), dFERIA (13–18) y Diálogos Cocina (15–16) (4/5)", impact: 4,
-        compset: "Mediana T1 ajust.: 215,69 €/n (rango 188–260 €) · Occ. zona: 0 % (0/8)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
-      },
-      {
-        start: "2027-03-19", end: "2027-03-22",
-        curRule: "R4", curMin: 2, curLabel: "+25% (mín. 2n)", promoOverlap: false,
-        rule: "R4", minNights: 3, actId: "ACT-005", warn: "Estancia mínima no cuadra: tienes 2n → subir a 3n",
-        instruction: "En Airbnb: mantén +25% del 19 al 22 mar pero sube la estancia mínima de 2 a 3 noches para evitar bloqueos cortos en el puente.",
-        event: "Puente San José + SIGN Miramar + Derbi Vasco RS–Alavés (21/03) (4/5)", impact: 4,
-        compset: "Mediana T1 ajust.: 239,72 €/n (techo T1: 360,64 €) · Occ. zona: 12,5 %", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
-      },
-      {
-        start: "2027-03-23", end: "2027-03-29",
-        curRule: "R4", curMin: 4, curLabel: "+25% + Promo semanal activa (-138 €)", promoOverlap: true,
-        rule: "R4", minNights: 4, actId: "ACT-006", warn: "DESCUENTO SEMANAL SOLAPADO (-138 €) → Desactivar promo",
-        instruction: "URGENTE en Airbnb: del 23 al 29 mar confirma +25% (mín. 4 noches) y DESACTIVA el descuento semanal solapado en Semana Santa.",
-        event: "SEMANA SANTA 2027 (Jue 25, Vie 26, Dom 28, Lun Pascua 29) (5/5)", impact: 5,
-        compset: "50 % lleno (4/8) · T1 disp. ajust.: 314,16 €/n (CMP-01 a 382 €/n)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte (tope 6n)"
-      },
-      {
-        start: "2027-03-30", end: "2027-03-31",
-        curRule: "BASE", curMin: 2, curLabel: "0% Base (mín. 2n)", promoOverlap: false,
-        rule: "BASE", minNights: 2, actId: null, warn: null,
-        instruction: "Cuadra con tu Airbnb: mantén Base 0% (mín. 2 noches) tras Semana Santa; vigilar pickup de vacaciones de primavera en Francia.",
-        event: "Pos-Semana Santa (2/5)", impact: 2,
-        compset: "Compset libre tras Semana Santa (0 %)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
-      },
-      {
-        start: "2027-04-30", end: "2027-05-03",
-        curRule: "CHECK", curMin: 4, curLabel: "Verificar si está en +25% (78 fechas)", promoOverlap: false,
-        rule: "R4", minNights: 3, actId: null, warn: "Verificar en Airbnb que tiene +25% (mín. 3n)",
-        instruction: "En Airbnb: comprueba que el bloque 30 abr – 3 may tiene asignado +25% (mín. 3 noches) por el doble catalizador Fito + Derbi.",
-        event: "Fito & Fitipaldis Kursaal (30/04) + Puente Mayo + Derbi RS–Athletic (02/05) (4/5)", impact: 4,
-        compset: "Ventana >90 días (monitorización detallada a 90d)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
-      },
-      {
-        start: "2027-07-01", end: "2027-07-31",
-        curRule: "R2", curMin: 4, curLabel: "+50% (mín. 4n)", promoOverlap: false,
-        rule: "R2", minNights: 4, actId: null, warn: "Bloquear descuentos estancia larga en Donosti Cup / Jazzaldia",
-        instruction: "Cuadra con tu Airbnb: mantén +50% (mín. 4 noches) todo julio. A 90 días vista, valorar subir Jazzaldia (21–25 jul) a +60%.",
-        event: "35ª Donosti Cup (5–11 jul, 4/5) y 62º Jazzaldia Kursaal (21–25 jul, 5/5)", impact: 5,
-        compset: "Ventana >90 días", tax: "IVA 10 % + Tasa 6,50 € (posible recargo verano +50 % → 9,75 €)"
-      },
-      {
-        start: "2027-08-01", end: "2027-08-31",
-        curRule: "R1", curMin: 5, curLabel: "+75% (mín. 5n)", promoOverlap: false,
-        rule: "R1", minNights: 5, actId: null, warn: "V-S (481,25 €) supera techo 440 € · vigilar pickup Q1",
-        instruction: "Cuadra con tu Airbnb hoy: mantén +75% (mín. 5 noches), asegurando 0 % de descuentos semanales y vigilando pickup en Q1 por techo 440 €.",
-        event: "SEMANA GRANDE / Aste Nagusia Donostia (14–21 ago) (5/5)", impact: 5,
-        compset: "Ventana >90 días", tax: "IVA 10 % + Tasa 6,50 € (posible recargo verano +50 % → 9,75 €)"
-      },
-      {
-        start: "2027-09-04", end: "2027-09-05",
-        curRule: "CHECK", curMin: 4, curLabel: "Verificar si está en +25% (78 fechas)", promoOverlap: false,
-        rule: "R4", minNights: 2, actId: null, warn: "Verificar inclusión en +25% (78 fechas)",
-        instruction: "Comprobar inclusión del fin de semana de Regatas (4–5 sep) en +25%.",
-        event: "Euskal Jaiak y 1ª jornada Regatas Bandera de la Concha (4/5)", impact: 4,
-        compset: "Ventana >90 días", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
-      },
-      {
-        start: "2027-09-11", end: "2027-09-12",
-        curRule: "CHECK", curMin: 4, curLabel: "Verificar si está en +25% (78 fechas)", promoOverlap: false,
-        rule: "R4", minNights: 2, actId: null, warn: "Verificar inclusión en +25% (78 fechas)",
-        instruction: "Comprobar inclusión del fin de semana final de Regatas (11–12 sep) en +25%.",
-        event: "Euskal Jaiak y final Regatas Bandera de la Concha (4/5)", impact: 4,
-        compset: "Ventana >90 días", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
-      },
-      {
-        start: "2027-09-17", end: "2027-09-25",
-        curRule: "BASE", curMin: 2, curLabel: "Sin regla dedicada (0% / +25%)", promoOverlap: false,
-        rule: "R2", minNights: 4, actId: "ACT-007", warn: null,
-        instruction: "En Airbnb: selecciona del 17 al 25 sep → aplica +50% (mín. 4 noches) para blindar el 75º aniversario de Zinemaldia.",
-        event: "75º ZINEMALDIA — Festival de San Sebastián (Foro Industria 21–23 sep) (5/5)", impact: 5,
-        compset: "Ventana >90 días (blindaje anticipado)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte (tope 6n)"
-      },
-      {
-        start: "2027-10-03", end: "2027-10-12",
-        curRule: "BASE", curMin: 2, curLabel: "Sin regla dedicada (0%)", promoOverlap: false,
-        rule: "R2", minNights: 4, actId: "ACT-008", warn: null,
-        instruction: "En Airbnb: selecciona del 3 al 12 oct → aplica +50% (mín. 4 noches; del 8 al 12 oct opcional +25% o +50%).",
-        event: "GASTRONOMIKA (4–6 oct) + Nuevo Festivo Euskadi (7 oct) + Macropuente Pilar (12 oct) (5/5)", impact: 5,
-        compset: "Ventana >90 días (oportunidad extraordinaria 2027)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte (tope 6n)"
-      },
-      {
-        start: "2027-11-11", end: "2027-11-15",
-        curRule: "R3", curMin: 2, curLabel: "+60% (mín. 2n)", promoOverlap: false,
-        rule: "R3", minNights: 3, actId: "ACT-009", warn: "Estancia mínima no cuadra: tienes 2n → subir a 3n",
-        instruction: "En Airbnb: mantén +60% del 11 al 15 nov pero sube la estancia mínima de 2 a 3 noches para evitar bloqueos cortos.",
-        event: "62ª BEHOBIA–SAN SEBASTIÁN (carrera dom 14 nov, 28.000 corredores) (5/5)", impact: 5,
-        compset: "Ventana >90 días (blindaje anticipado)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
+      if (APP.syncState === "saving") {
+        label.textContent = "Guardando...";
+        dot.style.background = "var(--primary)";
+        badge.style.borderColor = "var(--primary)";
+        saveBtn.disabled = true;
+        return;
       }
-    ];
 
-    /* Special day-level event highlights (short = shown directly inside calendar cell!) */
-    const DAY_EVENTS = {
-      "2026-12-24": { short: "Olentzero",    label: "Nochebuena / Olentzero", impact: 4 },
-      "2026-12-25": { short: "Navidad",      label: "Navidad", impact: 4 },
-      "2026-12-26": { short: "MERKA-PIN",    label: "MERKA-PIN Kursaal (26–30 dic)", impact: 4 },
-      "2026-12-31": { short: "Nochevieja",   label: "Nochevieja (5/5)", impact: 5 },
-      "2027-01-01": { short: "Año Nuevo",    label: "Año Nuevo · Inicio Tasa Donostia", impact: 5 },
-      "2027-01-02": { short: "RS-Osasuna",   label: "Real Sociedad vs Osasuna (Anoeta)", impact: 5 },
-      "2027-01-05": { short: "Cabalgata",    label: "Cabalgata de Reyes", impact: 3 },
-      "2027-01-06": { short: "Reyes",        label: "Día de Reyes", impact: 3 },
-      "2027-01-19": { short: "Izada",        label: "Víspera Tamborrada (Izada)", impact: 5 },
-      "2027-01-20": { short: "Tamborrada",   label: "TAMBORRADA (Día San Sebastián)", impact: 5 },
-      "2027-01-21": { short: "Tamborrada",   label: "Pos-Tamborrada", impact: 4 },
-      "2027-01-28": { short: "Kursaal",      label: "Languages Lanean + La La Love You", impact: 3 },
-      "2027-01-30": { short: "Caldereros",   label: "Caldereros Donostia", impact: 3 },
-      "2027-02-03": { short: "Ópera",        label: "Ópera Lucia di Lammermoor Kursaal", impact: 2 },
-      "2027-02-04": { short: "Carnaval",     label: "Inicio Carnavales Donostia (4–9 feb)", impact: 3 },
-      "2027-02-06": { short: "Carnav.+FR",   label: "Carnavales + Vac. Francia Zona C", impact: 3 },
-      "2027-02-10": { short: "Congresos",    label: "Congresos AMW + SERME Kursaal", impact: 3 },
-      "2027-02-13": { short: "Francia A+C",  label: "Vac. Francia Zonas A+C + San Valentín", impact: 3 },
-      "2027-02-20": { short: "Francia ABC",  label: "Solape Vac. Francia A+B+C", impact: 3 },
-      "2027-02-28": { short: "RS-Elche",     label: "Real Sociedad vs Elche CF (Anoeta)", impact: 3 },
-      "2027-03-04": { short: "Congr. Bici",  label: "23º Congreso Ibérico Bicicleta (4–7 mar)", impact: 3 },
-      "2027-03-10": { short: "Simposium",    label: "Simposium Funerario (10–11 mar)", impact: 3 },
-      "2027-03-13": { short: "dFERIA",       label: "Inicio XXXIII dFERIA (13–18 mar)", impact: 3 },
-      "2027-03-15": { short: "Cocina+EO",    label: "dFERIA + Diálogos Cocina + EO Kursaal", impact: 4 },
-      "2027-03-16": { short: "Cocina+EO",    label: "dFERIA + Diálogos Cocina + EO Kursaal", impact: 4 },
-      "2027-03-19": { short: "San José",     label: "Puente San José + SIGN Miramar", impact: 4 },
-      "2027-03-21": { short: "Derbi RS",     label: "Derbi Vasco Real Sociedad–Alavés", impact: 4 },
-      "2027-03-23": { short: "Sem. Santa",   label: "Inicio Semana Santa 2027", impact: 5 },
-      "2027-03-25": { short: "Jue. Santo",   label: "Jueves Santo (5/5)", impact: 5 },
-      "2027-03-26": { short: "Vie. Santo",   label: "Viernes Santo (5/5)", impact: 5 },
-      "2027-03-28": { short: "Pascua",       label: "Domingo de Resurrección (5/5)", impact: 5 },
-      "2027-03-29": { short: "Lun. Pascua",  label: "Lunes de Pascua Euskadi/Cat./Francia", impact: 5 },
-      "2027-04-30": { short: "Fito Kursaal", label: "Fito & Fitipaldis Kursaal", impact: 4 },
-      "2027-05-01": { short: "Puente Mayo",  label: "Puente de Mayo (Día del Trabajo)", impact: 4 },
-      "2027-05-02": { short: "Derbi Ath.",   label: "DERBI VASCO RS vs Athletic (Anoeta)", impact: 4 },
-      "2027-07-05": { short: "Donosti Cup",  label: "Inicio 35ª Donosti Cup (5–11 jul)", impact: 4 },
-      "2027-07-21": { short: "Jazzaldia",    label: "Inicio 62º Jazzaldia (21–25 jul)", impact: 5 },
-      "2027-07-22": { short: "Jazzaldia",    label: "Jazzaldia · Marsalis/Reeves", impact: 5 },
-      "2027-07-24": { short: "Jazzaldia",    label: "Jazzaldia · Herbie Hancock", impact: 5 },
-      "2027-08-14": { short: "Sem. Grande",  label: "Inicio Semana Grande (14–21 ago)", impact: 5 },
-      "2027-08-15": { short: "Aste Nag.",    label: "Semana Grande · Virgen de Agosto", impact: 5 },
-      "2027-09-05": { short: "Regatas 1ª",   label: "Regatas de la Concha (1ª jornada)", impact: 4 },
-      "2027-09-12": { short: "Regatas Fin",  label: "Regatas de la Concha (Final)", impact: 4 },
-      "2027-09-17": { short: "Zinemaldia",   label: "Inicio 75º Zinemaldia (17–25 sep est.)", impact: 5 },
-      "2027-09-21": { short: "Foro Zinem.",  label: "75º Zinemaldia · Foro Industria (21–23)", impact: 5 },
-      "2027-10-04": { short: "Gastronom.",   label: "Inicio San Sebastián Gastronomika (4–6)", impact: 5 },
-      "2027-10-07": { short: "Fest. Eusk.",  label: "Nuevo Festivo Euskadi (jue 7 oct)", impact: 5 },
-      "2027-10-12": { short: "Pilar",        label: "Festivo Hispanidad / Pilar", impact: 5 },
-      "2027-11-13": { short: "Pre-Behobia",  label: "Feria del Corredor Behobia", impact: 5 },
-      "2027-11-14": { short: "Behobia",      label: "62ª Behobia–San Sebastián (Carrera)", impact: 5 }
-    };
-
-    const CAL_MONTHS = [
-      { year: 2026, month: 11, short: "Dic 26", full: "Diciembre 2026", horizon: "Live <90d" },
-      { year: 2027, month: 0,  short: "Ene 27", full: "Enero 2027",     horizon: "Live <90d" },
-      { year: 2027, month: 1,  short: "Feb 27", full: "Febrero 2027",   horizon: "Live <90d" },
-      { year: 2027, month: 2,  short: "Mar 27", full: "Marzo 2027",     horizon: "Live <90d" },
-      { year: 2027, month: 3,  short: "Abr 27", full: "Abril 2027",     horizon: "Picos >90d" },
-      { year: 2027, month: 4,  short: "May 27", full: "Mayo 2027",      horizon: "Picos >90d" },
-      { year: 2027, month: 6,  short: "Jul 27", full: "Julio 2027",     horizon: "Picos >90d" },
-      { year: 2027, month: 7,  short: "Ago 27", full: "Agosto 2027",    horizon: "Picos >90d" },
-      { year: 2027, month: 8,  short: "Sep 27", full: "Septiembre 2027",horizon: "Picos >90d" },
-      { year: 2027, month: 9,  short: "Oct 27", full: "Octubre 2027",   horizon: "Picos >90d" },
-      { year: 2027, month: 10, short: "Nov 27", full: "Noviembre 2027", horizon: "Picos >90d" }
-    ];
-
-    const COMPSET_WINDOWS = [
-      { label: "5–9 ene", full: "Reyes (5–9 ene, 4n)", own: 336.88, t1Raw: 195.57, t1Adj: 219.04, rangeAdj: "183–236 €", gap: "+53,8 %" },
-      { label: "19–22 ene", full: "Tamborrada (19–22 ene, 3n)", own: 302.50, t1Raw: 201.69, t1Adj: 225.89, rangeAdj: "172–262 €", gap: "+33,9 %" },
-      { label: "19–22 feb", full: "Invierno/Francia (19–22 feb, 3n)", own: 320.83, t1Raw: 198.50, t1Adj: 222.32, rangeAdj: "191–266 €", gap: "+44,3 %" },
-      { label: "10–14 mar", full: "Clave marzo (10–14 mar, 4n)", own: 280.50, t1Raw: 192.58, t1Adj: 215.69, rangeAdj: "188–260 €", gap: "+30,0 %" },
-      { label: "19–22 mar", full: "San José (19–22 mar, 3n)", own: 343.75, t1Raw: 214.04, t1Adj: 239.72, rangeAdj: "191–361 €", gap: "+43,4 %" },
-      { label: "23–29 mar", full: "Semana Santa (23–29 mar, 6n · disp. T1)", own: 369.00, t1Raw: 280.50, t1Adj: 314.16, rangeAdj: "246–382 €", gap: "+17,5 %" }
-    ];
-
-    const OCCUPANCY = [
-      { label: "Fin de Año (29 dic–2 ene)", pct: 100, note: "8/8 ocupados (100 %)", color: "var(--error)" },
-      { label: "Semana Santa (23–29 mar)", pct: 50, note: "4/8 ocupados (2 T1 + 2 T2)", color: "var(--warning)" },
-      { label: "Reyes (5–9 ene)", pct: 12.5, note: "1/8 ocupado (35675406)", color: "var(--chart-1)" },
-      { label: "Invierno (19–22 feb)", pct: 12.5, note: "1/8 ocupado · 2 bloq. mín. 4n", color: "var(--chart-1)" },
-      { label: "San José (19–22 mar)", pct: 12.5, note: "1/8 ocupado · 2 bloq. mín. 4n", color: "var(--chart-1)" },
-      { label: "Tamborrada (19–22 ene)", pct: 0, note: "0/8 ocupados · 2 bloq. mín. 4n", color: "var(--chart-3)" },
-      { label: "Clave mar (10–14 mar)", pct: 0, note: "0/8 ocupados", color: "var(--chart-3)" }
-    ];
-
-    const COMPSET = [
-      { id: "CMP-01", tier: "T1", name: "Casa Zurriola Arzak", url: "https://www.airbnb.es/rooms/1680357418518501481", barrio: "Herrera / Bidebieta", dist: "2h / 2b / 4p", park: "Sí (garaje cerrado)", rating: "4,88★ (32)", ess: "ESS00050", min: "3n", w1: "801 € (adj 224/n)", w2: "702 € (adj 262/n)", w3: "631 € (adj 236/n)", w4: "856 € (adj 240/n)", w5: "966 € (adj 361/n)", occ: "FA: Ocup. · SS: 2.046 € (adj 382/n)" },
-      { id: "CMP-02", tier: "T1", name: "Apartamento limpio y tranquilo", url: "https://www.airbnb.es/rooms/49869722", barrio: "Herrera / Bidebieta", dist: "2h / 1b / 4p", park: "Sí (in situ + zona)", rating: "4,91★ (197)", ess: "ESS01571", min: "2n", w1: "654 € (adj 183/n)", w2: "461 € (adj 172/n)", w3: "511 € (adj 191/n)", w4: "670 € (adj 188/n)", w5: "511 € (adj 191/n)", occ: "FA: Ocup. · SS: 1.320 € (adj 246/n)" },
-      { id: "CMP-03", tier: "T1", name: "Atari - Apartamento con Patio", url: "https://www.airbnb.es/rooms/653544601736568200", barrio: "Herrera / Oleta–Altza", dist: "2h / 1b / 4p", park: "Sí (gratis in situ)", rating: "4,74★ (57) · Ub. 4,4", ess: "ESS02992", min: "4n", w1: "764 € (adj 214/n)", w2: "Bloq. 3n (4n adj 210/n)", w3: "Bloq. 3n (4n adj 209/n)", w4: "685 € (adj 192/n)", w5: "Bloq. 3n (4n adj 213/n)", occ: "FA: Ocup. · SS: Ocup." },
-      { id: "CMP-04", tier: "T1", name: "Tu casa fuera de casa", url: "https://www.airbnb.es/rooms/27421205", barrio: "Herrera / Bidebieta", dist: "2h / 1b / 4p", park: "Sí (in situ ficha)", rating: "4,91★ (132)", ess: "ESS02281", min: "3n", w1: "842 € (adj 236/n)", w2: "649 € (adj 242/n)", w3: "713 € (adj 266/n)", w4: "927 € (adj 260/n)", w5: "713 € (adj 266/n)", occ: "FA: Ocup. · SS: Ocup. (26 mar–5 abr)" },
-      { id: "CMP-05", tier: "T2", name: "Familiar, con vistas, ascensor", url: "https://www.airbnb.es/rooms/6915646", barrio: "Bidebieta", dist: "3h / 1b / 4p", park: "No (calle gratis)", rating: "4,72★ (436)", ess: "ESS00104", min: "1n", w1: "493 € (123/n)", w2: "454 € (151/n)", w3: "Ocupado", w4: "532 € (133/n)", w5: "Ocupado", occ: "FA: Ocup. · SS: Ocup." },
-      { id: "CMP-06", tier: "T2", name: "Loft en Donostia", url: "https://www.airbnb.es/rooms/734455574651869688", barrio: "Herrera", dist: "2h / 1b / 4p", park: "No (calle gratis)", rating: "4,87★ (119)", ess: "ESS03060", min: "2n", w1: "716 € (179/n)", w2: "495 € (165/n)", w3: "578 € (193/n)", w4: "715 € (179/n)", w5: "593 € (198/n)", occ: "FA: Ocup. · SS: Ocup." },
-      { id: "CMP-07", tier: "T2", name: "Cedro", url: "https://www.airbnb.es/rooms/16892774", barrio: "Bidebieta", dist: "2h / 1b / 4p", park: "No (calle gratis)", rating: "4,82★ (181)", ess: "ESS02043", min: "2n", w1: "948 € (237/n)", w2: "913 € (304/n)", w3: "766 € (255/n)", w4: "1.053 € (263/n)", w5: "913 € (304/n)", occ: "FA: Ocup. · SS: 1.876 €" },
-      { id: "CMP-08", tier: "T2", name: "Bonito apartamento portuario.", url: "https://www.airbnb.es/rooms/35675406", barrio: "Herrera", dist: "2h / 1b / 4p", park: "Zona gratis / in situ", rating: "4,75★ (154)", ess: "ESS02334", min: "4n", w1: "Ocupado", w2: "Bloq. 3n (mín 4n)", w3: "Bloq. 3n (mín 4n)", w4: "894 € (224/n)", w5: "Bloq. 3n (mín 4n)", occ: "FA: Ocup. · SS: 1.261 €" }
-    ];
-
-    const EVENTS = [
-      { dates: "24 dic 2026 – 2 ene 2027", title: "Navidad, Nochevieja y Real Sociedad–Osasuna", impact: 5, profile: "Familias, fin de año, afición Navarra/Euskadi" },
-      { dates: "5–6 ene 2027", title: "Cabalgata y Día de Reyes", impact: 3, profile: "Familias mercado nacional" },
-      { dates: "19–21 ene 2027", title: "Tamborrada (Día de San Sebastián, mié 20)", impact: 5, profile: "Grupos, gastronomía, Euskadi / Madrid / Francia" },
-      { dates: "28–31 ene 2027", title: "Languages Lanean + La La Love You (28/01) + Caldereros", impact: 3, profile: "Congreso 500 pax + concierto Kursaal + cultura" },
-      { dates: "3–9 feb 2027", title: "Ópera Kursaal + Carnavales + Vac. Francia Zona C", impact: 3, profile: "Lucia di Lammermoor (3 feb) + París/Toulouse" },
-      { dates: "10–28 feb 2027", title: "AMW/SERME Kursaal + Francia A/B/C + RS–Elche", impact: 3, profile: "Burdeos (13 feb–1 mar), MICE y fútbol Anoeta" },
-      { dates: "4–7 mar 2027", title: "23º Congreso Ibérico Bicicleta (Kursaal)", impact: 3, profile: "Congresistas internacionales (500+) y Francia B" },
-      { dates: "10–18 mar 2027", title: "Simposium + dFERIA + Diálogos Cocina + EO «AMERIKA»", impact: 4, profile: "Artes escénicas, chefs BCC, Kursaal 15–17 mar" },
-      { dates: "19–22 mar 2027", title: "Puente San José + SIGN Miramar + Derbi RS–Alavés", impact: 4, profile: "Madrid/Navarra/C.Val., medicina, Anoeta 21 mar" },
-      { dates: "23–29 mar 2027", title: "Semana Santa 2027 (incl. Lunes Pascua 29)", impact: 5, profile: "Familias nacionales y francesas (alta estancia)" },
-      { dates: "30 abr – 3 may 2027", title: "Fito & Fitipaldis (30/04) + Puente Mayo + Derbi RS–Athletic", impact: 4, profile: "NUEVO: Concierto Kursaal + Jor. 34 LaLiga (02/05)" },
-      { dates: "5–11 jul 2027", title: "35ª Donosti Cup (>300 equipos inscritos)", impact: 4, profile: "Familias de deportistas nacionales e internacionales" },
-      { dates: "21–25 jul 2027", title: "62º Jazzaldia (Marsalis, Maalouf, Hancock, McBride)", impact: 5, profile: "Cartel Kursaal confirmado · alto poder adquisitivo" },
-      { dates: "14–21 ago 2027", title: "Semana Grande / Aste Nagusia Donostia", impact: 5, profile: "Familias, grupos y turismo internacional" },
-      { dates: "1–12 sep 2027", title: "Euskal Jaiak y Regatas de la Concha (5 y 12)", impact: 4, profile: "Escapadas Euskadi, Madrid y Francia" },
-      { dates: "17–25 sep 2027 (est.)", title: "75º Zinemaldia (Foro Industria 21–23 sep)", impact: 5, profile: "Industria audiovisual, prensa y cinéfilos" },
-      { dates: "3–12 oct 2027", title: "Gastronomika + Festivo Euskadi 7 oct + Pilar", impact: 5, profile: "Gastronomía mundial + macropuente de 6 días" },
-      { dates: "11–15 nov 2027", title: "62ª Behobia–San Sebastián (dom 14 nov)", impact: 5, profile: "Hasta 28.000 corredores y acompañantes" }
-    ];
-
-    const SUBSCORES = [
-      { label: "Comunicación", val: 5.0, color: "var(--success)" },
-      { label: "Limpieza", val: 4.9, color: "var(--success)" },
-      { label: "Veracidad", val: 4.9, color: "var(--success)" },
-      { label: "Llegada", val: 4.9, color: "var(--success)" },
-      { label: "Calidad-precio", val: 4.8, color: "var(--chart-1)" },
-      { label: "Ubicación", val: 4.7, color: "var(--warning)" }
-    ];
-
-    const MEJORAS = [
-      {
-        id: "MEJ-001", block: "Bloque 1", blockLabel: "Bloque 1 · Título", priority: "Alta",
-        diag: "Gasta 16 caracteres repitiendo 'en San Sebastián' (ya visible en la tarjeta). Nota traducción: usar 'Metro' en vez de 'Topo' para evitar 'Mole'/'Taupe' en EN/FR.",
-        before: "Espacio y tranquilidad en San Sebastián + Parking (49 car.)",
-        after: "Opción A (49 car. — rec.): Espacio y calma + Parking · Metro al centro 1 min\nOpción B (48 car.): Espacio y tranquilidad + Parking · Metro a 1 min\nOpción C (49 car.): Amplio y tranquilo + Parking · Metro centro 1 min",
-        copyText: "Espacio y calma + Parking · Metro al centro 1 min",
-        impact: "Mayor CTR en búsqueda, traducción automática limpia y mejora percibida de Ubicación (4,7★)."
-      },
-      {
-        id: "MEJ-002", block: "Bloque 2", blockLabel: "Bloque 2 · Descripción", priority: "Alta",
-        diag: "Contradicción: el texto dice '2 baños completos', pero la cabecera marca 1,5 baños y la galería 1 baño completo + 1 aseo.",
-        before: "3 cómodas habitaciones y 2 baños completos",
-        after: "3 cómodas habitaciones (máximo 4 viajeros), 1 baño completo con ducha y 1 aseo independiente (1,5 baños)",
-        copyText: "3 cómodas habitaciones (máximo 4 viajeros), 1 baño completo con ducha y 1 aseo independiente (1,5 baños)",
-        impact: "Protege la nota de Veracidad (4,9★) y evita reclamaciones."
-      },
-      {
-        id: "MEJ-003", block: "Bloque 2", blockLabel: "Bloque 2 · Descripción", priority: "Alta",
-        diag: "Errata 'tranqulidad', mención ambigua a 'garaje' y falta aviso visible de escaleras en 'El espacio'.",
-        before: "...'tranqulidad' + 'garaje residencial (1 plaza)' + sin aviso de escaleras en descripción principal.",
-        after: "Corregir 'tranquilidad' y añadir:\nAparcamiento comunitario gratuito en la urbanización (sin plaza nominativa). Situado en una 1ª planta exterior con acceso por escaleras (sin ascensor), en una zona residencial con ligera pendiente.",
-        copyText: "Aparcamiento comunitario gratuito en la urbanización (sin plaza nominativa). Situado en una 1ª planta exterior con acceso por escaleras (sin ascensor), en una zona residencial con ligera pendiente.",
-        impact: "Transparencia previa; evita reseñas negativas por escaleras/cuesta."
-      },
-      {
-        id: "MEJ-004", block: "Bloque 2", blockLabel: "Bloque 2 · Ubicación", priority: "Alta",
-        diag: "Ubicación es la sub-nota más baja (4,7★) por comentarios sobre la distancia al centro (2–3 km).",
-        before: "Enfoque genérico: 'buena comunicación al centro' y 'ideal para familias o grupos de 4'.",
-        after: "Silencio residencial junto a Arzak, sin atascos ni OTA. Estación de Herrera (Metro/Topo) a 1 minuto a pie con tren directo cada 7 minutos al centro y La Concha, además de autobús y salida rápida hacia la costa vasca y el País Vasco francés. 3 dormitorios reales para máximo 4 viajeros (espacio extra para parejas, dos parejas o familias y zona de trabajo con wifi 307 Mbps y monitor). Incluye detalles de bienvenida, tarjeta de transporte, lavadora y secadora independientes y básicos de playa.",
-        copyText: "Silencio residencial junto a Arzak, sin atascos ni OTA. Estación de Herrera (Metro/Topo) a 1 minuto a pie con tren directo cada 7 minutos al centro y La Concha, además de autobús y salida rápida hacia la costa vasca y el País Vasco francés. 3 dormitorios reales para máximo 4 viajeros (espacio extra para parejas, dos parejas o familias y zona de trabajo con wifi 307 Mbps y monitor). Incluye detalles de bienvenida, tarjeta de transporte, lavadora y secadora independientes y básicos de playa.",
-        impact: "Elevar Ubicación de 4,7★ hacia 4,9★ manteniendo un público amplio."
-      },
-      {
-        id: "MEJ-005", block: "Bloque 3", blockLabel: "Bloque 3 · Fotos", priority: "Media",
-        diag: "La foto #2 de portada (hero) es el bodegón de bienvenida en lugar del balcón/jardín o comedor.",
-        before: "1. Salón | 2. Bodegón 'ONGI ETORRI' | 3. Dormitorio 2 | 4. Comedor | 5. Baño completo",
-        after: "1. Salón luminoso | 2. Balcón/terraza con vistas al jardín | 3. Dormitorio principal (cama king) | 4. Comedor luminoso | 5. Dormitorio 1 o Cocina (mover el bodegón de bienvenida a detalles).",
-        copyText: "Orden hero: 1. Salón luminoso | 2. Balcón/terraza al jardín | 3. Dormitorio principal (king) | 4. Comedor luminoso | 5. Dormitorio 1 o Cocina",
-        impact: "Mejor primera impresión visual de amplitud y exterior."
-      },
-      {
-        id: "MEJ-006", block: "Bloque 3", blockLabel: "Bloque 3 · Fotos", priority: "Media",
-        diag: "Pies genéricos ('Imagen X de ...') y ninguna foto de la zona de parking comunitario.",
-        before: "Etiquetas genéricas en galería + 0 fotos del aparcamiento.",
-        after: "Sustituir por pies descriptivos claros en español ('Salón luminoso con sofá en L', 'Dormitorio 3 individual o zona de descanso', 'Aseo independiente') y subir 1–2 fotos con móvil (0 €) de la zona de parking comunitario y portal exterior.",
-        copyText: "Salón luminoso con sofá en L y ventanales · Zona de aparcamiento comunitario gratuito (sin plaza nominativa) · Acceso exterior a la urbanización",
-        impact: "Refuerza '+ Parking' y facilita la traducción automática."
-      },
-      {
-        id: "MEJ-007", block: "Bloque 4", blockLabel: "Bloque 4 · Servicios", priority: "Crítica",
-        diag: "VERIFICADO 16:04 CET: La casilla 'Agua caliente' SIGUE desmarcada → Airbnb advierte literalmente que NO ofrece agua caliente.",
-        before: "Servicios → Básicos → Agua caliente: DESMARCADA",
-        after: "Servicios → Básicos → Agua caliente: ACTIVADA",
-        copyText: "Activar casilla: Anuncio → Servicios → Básicos → Agua caliente",
-        impact: "Elimina el mayor freno de reserva actual (impacto inmediato en conversión)."
-      },
-      {
-        id: "MEJ-008", block: "Bloque 4", blockLabel: "Bloque 4 · Servicios", priority: "Alta",
-        diag: "Sigue marcado 'garaje residencial en la propiedad (1 plaza)' pese a ser aparcamiento comunitario sin plaza fija.",
-        before: "Aparcamiento gratuito en garaje residencial en la propiedad (1 plaza)",
-        after: "Marcar únicamente 'Aparcamiento gratuito en las instalaciones' (sin garaje cerrado ni plaza privada) y aclararlo en la guía de llegada.",
-        copyText: "Aparcamiento gratuito en zona comunitaria de la urbanización (sin plaza nominativa).",
-        impact: "Evita expectativas erróneas y protege Veracidad (4,9★)."
-      },
-      {
-        id: "MEJ-009", block: "Bloque 4", blockLabel: "Bloque 4 · Check-in", priority: "Media",
-        diag: "La llegada sigue cerrando a las 20:00 pese a disponer de cerradura inteligente.",
-        before: "Check-in: 16:00 a 20:00",
-        after: "Valorar ampliar a 16:00–23:00 (o llegada flexible desde 16:00), manteniendo horas de silencio 22:00–08:00.",
-        copyText: "Llegada autónoma desde las 16:00 hasta las 23:00 (respetando silencio vecinal a partir de las 22:00).",
-        impact: "Capta reservas con llegada nocturna en coche o vuelo tardío."
-      },
-      {
-        id: "MEJ-010", block: "Bloque 4", blockLabel: "Bloque 4 · Servicios", priority: "Media",
-        diag: "Casilla 'Desayuno incluido' sigue activa por el pack de bienvenida (puede sugerir desayuno diario).",
-        before: "Desayuno incluido (activado sin aclaración)",
-        after: "Opción A (rec.): Desmarcar casilla y presentarlo como 'pack de bienvenida de cortesía'. Opción B: Mantener casilla añadiendo '(primer desayuno / pack de bienvenida de cortesía, no servicio diario)'.",
-        copyText: "Incluimos un pack de bienvenida de cortesía (no es un servicio de desayuno diario).",
-        impact: "Evita malentendidos en estancias de varias noches (Calidad 4,8★)."
+      if (!hasToken) {
+        APP.syncState = "readonly";
+        label.textContent = APP.dirtyFiles.size > 0
+          ? `Solo lectura · ${APP.dirtyFiles.size} sin guardar`
+          : "Solo lectura (sin token)";
+        dot.style.background = APP.dirtyFiles.size > 0 ? "var(--warning)" : "var(--muted-foreground)";
+        badge.style.borderColor = APP.dirtyFiles.size > 0 ? "var(--warning)" : "var(--border)";
+        saveBtn.disabled = true;
+        return;
       }
-    ];
 
-    const loadMap = (key) => {
-      try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch { return {}; }
-    };
-    const saveMap = (key, obj) => {
-      try { localStorage.setItem(key, JSON.stringify(obj)); } catch {}
-    };
-    const actStates = loadMap("ca_act_states_20261222");
-    const mejStates = loadMap("ca_mej_states_20261222");
+      if (APP.dirtyFiles.size > 0) {
+        APP.syncState = "dirty";
+        label.textContent = `Cambios sin guardar (${APP.dirtyFiles.size})`;
+        dot.style.background = "var(--warning)";
+        badge.style.borderColor = "var(--warning)";
+        saveBtn.disabled = false;
+      } else {
+        APP.syncState = "synced";
+        label.textContent = "Sincronizado";
+        dot.style.background = "var(--success)";
+        badge.style.borderColor = "var(--success)";
+        saveBtn.disabled = true;
+      }
+    }
 
+    function showSyncBanner(message, isConflict) {
+      const banner = document.getElementById("sync-alert-banner");
+      const txt = document.getElementById("sync-alert-text");
+      const reloadBtn = document.getElementById("sync-reload-btn");
+      txt.textContent = message;
+      reloadBtn.classList.toggle("hidden", !isConflict);
+      banner.classList.remove("hidden");
+    }
+
+    function hideSyncBanner() {
+      document.getElementById("sync-alert-banner").classList.add("hidden");
+    }
+
+    async function saveAllDirtyToGitHub() {
+      if (!window.GitHubSync.hasToken()) {
+        openSyncModal();
+        return;
+      }
+      if (APP.dirtyFiles.size === 0) return;
+
+      hideSyncBanner();
+      APP.syncState = "saving";
+      updateSyncUI();
+
+      const filesToSave = Array.from(APP.dirtyFiles);
+      const tsLabel = new Date().toISOString().slice(0, 16).replace("T", " ");
+
+      try {
+        for (const key of filesToSave) {
+          const path = DATA_PATHS[key];
+          await window.GitHubSync.saveJson(
+            path,
+            APP[key],
+            `Web sync (${tsLabel} UTC): actualizar ${path}`
+          );
+          APP.dirtyFiles.delete(key);
+        }
+        APP.syncState = "synced";
+        updateSyncUI();
+      } catch (err) {
+        APP.syncState = APP.dirtyFiles.size > 0 ? "dirty" : "synced";
+        updateSyncUI();
+        showSyncBanner(err.message || "Error al guardar en GitHub.", err.code === "CONFLICT_409");
+      }
+    }
+
+    async function loadAllData() {
+      hideSyncBanner();
+      document.getElementById("app-loading").classList.remove("hidden");
+      try {
+        window.GitHubSync.resetShaCache();
+        const [cfgRes, calRes, taskRes, agRes] = await Promise.all([
+          window.GitHubSync.loadJson(DATA_PATHS.config),
+          window.GitHubSync.loadJson(DATA_PATHS.calendar),
+          window.GitHubSync.loadJson(DATA_PATHS.tasks),
+          window.GitHubSync.loadJson(DATA_PATHS.agents)
+        ]);
+        APP.config = cfgRes.data;
+        APP.calendar = calRes.data;
+        APP.tasks = taskRes.data;
+        APP.agents = agRes.data;
+        APP.dirtyFiles.clear();
+
+        document.getElementById("app-loading").classList.add("hidden");
+        renderAll();
+        setActiveTab(APP.activeTab);
+        updateSyncUI();
+      } catch (err) {
+        document.getElementById("app-loading").innerHTML =
+          `<span class="text-[var(--error)] font-semibold">Error cargando /data/*.json:</span> ${escapeHtml(err.message)}`;
+      }
+    }
+
+    /* =========================================================================
+       NAVIGATION & PILL HELPERS
+       ========================================================================= */
     const tabBtns = document.querySelectorAll(".tab-btn");
     const tabPanels = document.querySelectorAll(".tab-panel");
+
     function setActiveTab(name) {
+      APP.activeTab = name;
       tabBtns.forEach(b => {
         const active = b.dataset.tab === name;
         b.classList.toggle("bg-[var(--primary)]", active);
@@ -1016,9 +810,8 @@
       });
       tabPanels.forEach(p => p.classList.toggle("hidden", p.id !== `panel-${name}`));
     }
+
     tabBtns.forEach(b => b.addEventListener("click", () => setActiveTab(b.dataset.tab)));
-    document.getElementById("jump-calendar-btn").addEventListener("click", () => setActiveTab("calendario"));
-    setActiveTab("resumen");
 
     function stylePills(selector, attr, currentVal) {
       document.querySelectorAll(selector).forEach(btn => {
@@ -1032,61 +825,173 @@
       });
     }
 
-    let actFilter = "all";
-    function renderAcciones() {
-      stylePills(".act-filter", "data-filter", actFilter);
-      const tbody = document.getElementById("act-tbody");
-      const filtered = actFilter === "all" ? ACCIONES : ACCIONES.filter(a => a.tags.includes(actFilter));
+    function jumpToCalendarDate(iso) {
+      if (!iso || !APP.calendar) return;
+      const [y, m] = iso.split("-").map(Number);
+      const idx = APP.calendar.months.findIndex(mo => mo.year === y && mo.month === (m - 1));
+      if (idx >= 0) APP.calMonthIdx = idx;
+      APP.selectedIso = iso;
+      APP.calMode = "all";
+      setActiveTab("calendario");
+      renderCalendar();
+      setTimeout(() => {
+        const cell = document.querySelector(`#cal-grid button[data-iso="${iso}"]`);
+        if (cell) {
+          cell.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+          document.getElementById("cal-day-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }, 60);
+    }
 
-      const counts = { Pendiente: 0, Aplicado: 0, Descartado: 0 };
-      ACCIONES.forEach(a => {
-        const st = actStates[a.id] || "Pendiente";
-        counts[st] = (counts[st] || 0) + 1;
-      });
-      document.getElementById("act-progress").textContent =
-        `Progreso local: ${counts.Pendiente} Pendientes · ${counts.Aplicado} Aplicadas · ${counts.Descartado} Descartadas`;
+    /* =========================================================================
+       HEADER & TAB 1 (RESUMEN Y ACCIONES — 3 BLOQUES VERTICALES)
+       ========================================================================= */
+    function renderHeaderAndBlock1() {
+      const cfg = APP.config;
+      document.getElementById("hdr-license").textContent = `${cfg.property.license} · Airbnb ${cfg.property.airbnb_id}`;
+      document.getElementById("hdr-run-ts").textContent = `· Corrida ${cfg.run_meta.run_timestamp_cet}`;
+      document.getElementById("hdr-specs").textContent = `${cfg.property.zone} · ${cfg.property.specs}`;
+      document.getElementById("hdr-sheet-link").href = cfg.links.google_sheet_url;
+      document.getElementById("hdr-airbnb-link").href = cfg.property.airbnb_url;
+      document.getElementById("summary-title").textContent = `Bloque 1 · Resumen general (${cfg.run_meta.run_timestamp_cet})`;
 
-      tbody.innerHTML = filtered.map(a => {
-        const st = actStates[a.id] || "Pendiente";
-        const isUrg = a.tags.includes("urgente");
+      document.getElementById("summary-bullets").innerHTML = cfg.run_meta.summary_bullets
+        .map(line => `<li>${escapeHtml(line)}</li>`).join("");
+
+      const toneClass = {
+        error: "text-[var(--error)]",
+        warning: "text-[var(--warning)]",
+        success: "text-[var(--success)]",
+        primary: "text-[var(--primary)]"
+      };
+      document.getElementById("kpi-grid").innerHTML = cfg.run_meta.kpis.map(k => `
+        <div class="rounded-xl bg-[var(--card)] border ${k.highlight_border ? 'border-[var(--error)]' : 'border-[var(--border)]'} p-4 space-y-1">
+          <p class="text-xs ${k.highlight_border ? 'text-[var(--error)] font-semibold' : 'text-[var(--muted-foreground)]'}">${escapeHtml(k.label)}</p>
+          <p class="text-xl font-bold font-mono tabular-nums ${toneClass[k.tone] || 'text-[var(--foreground)]'}">${escapeHtml(k.value)}</p>
+          <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(k.sub)}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderBlock2Tasks() {
+      stylePills(".task-filter", "data-task-filter", APP.taskFilter);
+      const tasks = APP.tasks.tasks || [];
+      const counts = { pending: 0, done: 0, rejected: 0 };
+      tasks.forEach(t => { counts[t.status] = (counts[t.status] || 0) + 1; });
+
+      document.getElementById("tasks-progress").textContent =
+        `Operativa y gestión: ${counts.pending} pendientes · ${counts.done} hechas · ${counts.rejected} descartadas`;
+
+      const filtered = APP.taskFilter === "all"
+        ? tasks
+        : tasks.filter(t => t.status === APP.taskFilter);
+
+      const wrap = document.getElementById("tasks-list");
+      if (filtered.length === 0) {
+        wrap.innerHTML = `<p class="text-xs text-[var(--muted-foreground)] py-2">No hay tareas operativas en este filtro.</p>`;
+        return;
+      }
+
+      wrap.innerHTML = filtered.map(t => {
+        const isDone = t.status === "done";
+        const isCrit = t.priority === "Crítica";
+        const prioBadge = isCrit
+          ? "bg-[var(--error)] text-[var(--primary-foreground)]"
+          : t.priority === "Alta"
+          ? "bg-[var(--warning)] text-[var(--primary-foreground)]"
+          : "bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+
         return `
-          <tr class="align-top hover:bg-[var(--background)]">
-            <td class="py-3 pr-3 font-mono font-bold whitespace-nowrap">
-              <span class="px-1.5 py-0.5 rounded ${isUrg ? 'bg-[var(--error)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${a.id}</span>
-            </td>
-            <td class="py-3 pr-3 whitespace-nowrap">
-              <div class="font-medium text-[var(--foreground)]">${a.range}</div>
-              <div class="text-[var(--muted-foreground)]">${a.nights} noches</div>
-            </td>
-            <td class="py-3 pr-3 text-[var(--foreground)] leading-relaxed max-w-sm">${a.reason}</td>
-            <td class="py-3 pr-3 text-[var(--muted-foreground)] leading-relaxed max-w-xs">${a.rule}<div class="text-[var(--foreground)] mt-1">${a.tax}</div></td>
-            <td class="py-3 pr-3 font-mono font-semibold text-[var(--foreground)] whitespace-nowrap">${a.price}</td>
-            <td class="py-3 whitespace-nowrap">
-              <select data-act-id="${a.id}" class="act-select rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs font-medium text-[var(--foreground)]">
-                <option value="Pendiente" ${st === "Pendiente" ? "selected" : ""}>Pendiente</option>
-                <option value="Aplicado" ${st === "Aplicado" ? "selected" : ""}>Aplicado</option>
-                <option value="Descartado" ${st === "Descartado" ? "selected" : ""}>Descartado</option>
+          <div class="rounded-lg bg-[var(--background)] border ${isCrit && !isDone ? 'border-[var(--error)]' : 'border-[var(--border)]'} p-3 flex flex-col sm:flex-row sm:items-start justify-between gap-3 ${isDone ? 'opacity-65' : ''}">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <input type="checkbox" data-task-check="${escapeHtml(t.id)}" ${isDone ? "checked" : ""}
+                class="task-checkbox mt-0.5 w-4 h-4 accent-[var(--success)] cursor-pointer shrink-0" aria-label="Marcar tarea como hecha" />
+              <div class="space-y-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-mono text-[11px] font-bold text-[var(--muted-foreground)]">${escapeHtml(t.id)}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${prioBadge}">${escapeHtml(t.priority)}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${escapeHtml(t.category)}</span>
+                  ${t.due ? `<span class="text-[11px] font-mono text-[var(--muted-foreground)]">· ${escapeHtml(t.due)}</span>` : ""}
+                  ${t.last_updated_by === "web" ? `<span class="text-[10px] font-mono text-[var(--primary)]">· editado web</span>` : ""}
+                </div>
+                <p class="text-xs sm:text-sm font-semibold text-[var(--foreground)] ${isDone ? 'line-through' : ''}">${escapeHtml(t.title)}</p>
+                ${t.details ? `<p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(t.details)}</p>` : ""}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 pl-6 sm:pl-0">
+              <select data-task-sel="${escapeHtml(t.id)}" class="task-select rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--foreground)]">
+                <option value="pending" ${t.status === "pending" ? "selected" : ""}>Pendiente</option>
+                <option value="done" ${t.status === "done" ? "selected" : ""}>Hecho</option>
+                <option value="rejected" ${t.status === "rejected" ? "selected" : ""}>Descartado</option>
               </select>
-            </td>
-          </tr>
+            </div>
+          </div>
         `;
       }).join("");
 
-      tbody.querySelectorAll(".act-select").forEach(sel => {
+      wrap.querySelectorAll(".task-checkbox").forEach(cb => {
+        cb.addEventListener("change", (e) => {
+          const item = APP.tasks.tasks.find(x => x.id === e.target.dataset.taskCheck);
+          if (!item) return;
+          item.status = e.target.checked ? "done" : "pending";
+          item.last_updated_by = "web";
+          item.updated_at = nowIso();
+          markDirty("tasks");
+          renderBlock2Tasks();
+        });
+      });
+
+      wrap.querySelectorAll(".task-select").forEach(sel => {
         sel.addEventListener("change", (e) => {
-          actStates[e.target.dataset.actId] = e.target.value;
-          saveMap("ca_act_states_20261222", actStates);
-          renderAcciones();
+          const item = APP.tasks.tasks.find(x => x.id === e.target.dataset.taskSel);
+          if (!item) return;
+          item.status = e.target.value;
+          item.last_updated_by = "web";
+          item.updated_at = nowIso();
+          markDirty("tasks");
+          renderBlock2Tasks();
         });
       });
     }
-    document.querySelectorAll(".act-filter").forEach(b => b.addEventListener("click", () => {
-      actFilter = b.dataset.filter;
-      renderAcciones();
-    }));
-    renderAcciones();
 
-    /* === TAB 2: VISUAL CALENDAR LOGIC === */
+    function renderBlock3PricingSummary() {
+      const list = (APP.calendar.pricing_suggestions || []).filter(s => s.status === "pending");
+      const wrap = document.getElementById("pricing-summary-list");
+      if (list.length === 0) {
+        wrap.innerHTML = `<p class="text-xs text-[var(--success)] font-medium py-2">No hay cambios de precio pendientes ✓</p>`;
+        return;
+      }
+      wrap.innerHTML = list.map(s => {
+        const isUrg = (s.tags || []).includes("urgente");
+        return `
+          <div class="py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 text-xs">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-mono font-bold px-1.5 py-0.5 rounded ${isUrg ? 'bg-[var(--error)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${escapeHtml(s.id)}</span>
+                <span class="font-semibold text-[var(--foreground)]">${escapeHtml(s.range)} (${s.nights}n)</span>
+                <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(s.current_price)}</span>
+                <span class="font-bold text-[var(--primary)]">→</span>
+                <span class="font-mono font-bold text-[var(--foreground)]">${escapeHtml(s.suggested_price)}</span>
+              </div>
+              <p class="text-[var(--muted-foreground)]">${escapeHtml(s.short_reason || s.reason)}</p>
+            </div>
+            <button type="button" data-cal-jump="${escapeHtml(s.focus_date)}"
+              class="pricing-cal-jump shrink-0 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg font-semibold bg-[var(--background)] border border-[var(--primary)] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition-colors">
+              Ver en calendario →
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll(".pricing-cal-jump").forEach(btn => {
+        btn.addEventListener("click", () => jumpToCalendarDate(btn.dataset.calJump));
+      });
+    }
+
+    /* =========================================================================
+       TAB 2: CALENDARIO VISUAL DE PRECIOS Y REGLAS (DISEÑO Y LÓGICA INTACTOS)
+       ========================================================================= */
     const pad2 = n => String(n).padStart(2, "0");
     const toIso = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
     const DAY_NAMES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -1099,25 +1004,30 @@
     }
 
     function getDayPlan(iso, jsDay) {
+      const RULE_DEFS = APP.config.rule_defs;
+      const CAL_BLOCKS = APP.calendar.blocks;
+      const DAY_EVENTS = APP.calendar.day_events;
+      const refDate = APP.calendar.reference_date || "2026-12-22";
+
       const isWeekend = (jsDay === 5 || jsDay === 6);
-      const basePrice = isWeekend ? 275 : 250;
+      const basePrice = isWeekend ? APP.config.property.base_price_weekend : APP.config.property.base_price_weekday;
       const matched = CAL_BLOCKS.find(b => iso >= b.start && iso <= b.end);
       const dayEvt = DAY_EVENTS[iso] || null;
-      const isPast = iso < "2026-12-22";
+      const isPast = iso < refDate;
 
       if (isPast) {
         return {
-          iso, jsDay, isWeekend, isPast: true,
+          iso, jsDay, isWeekend, isPast: true, blockRef: null,
           ruleKey: "BASE", ruleDef: RULE_DEFS.BASE, minNights: 2,
           curRuleKey: "BASE", curMin: 2, curLabel: "Fecha pasada",
           price: basePrice, status: "past", actId: null, warn: null, promoOverlap: false,
-          instruction: "Fecha anterior a la corrida (2026-12-22).",
+          instruction: `Fecha anterior a la corrida (${refDate}).`,
           dayEvt: null, event: "—", impact: 0, compset: "—", tax: "—"
         };
       }
       if (!matched) {
         return {
-          iso, jsDay, isWeekend, isPast: false,
+          iso, jsDay, isWeekend, isPast: false, blockRef: null,
           ruleKey: "BASE", ruleDef: RULE_DEFS.BASE, minNights: 2,
           curRuleKey: "BASE", curMin: 2, curLabel: "0% Base (pendiente ventana 90d)",
           price: basePrice, status: "unmonitored", actId: null, warn: null, promoOverlap: false,
@@ -1126,10 +1036,10 @@
           compset: "Monitorización detallada a ≤90 días", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
         };
       }
-      const ruleDef = RULE_DEFS[matched.rule];
+      const ruleDef = RULE_DEFS[matched.rule] || RULE_DEFS.BASE;
       const status = computeBlockStatus(matched);
       return {
-        iso, jsDay, isWeekend, isPast: false,
+        iso, jsDay, isWeekend, isPast: false, blockRef: matched,
         ruleKey: matched.rule, ruleDef, minNights: matched.minNights,
         curRuleKey: matched.curRule, curMin: matched.curMin, curLabel: matched.curLabel,
         promoOverlap: Boolean(matched.promoOverlap),
@@ -1152,6 +1062,7 @@
     }
 
     function renderCalLegend() {
+      const RULE_DEFS = APP.config.rule_defs;
       const order = ["R6", "BASE", "R5", "R4", "R2", "R3", "R1"];
       document.getElementById("cal-legend").innerHTML = order.map(k => {
         const r = RULE_DEFS[k];
@@ -1164,18 +1075,13 @@
         `;
       }).join("");
     }
-    renderCalLegend();
-
-    let calMonthIdx = 0;
-    let calMode = "all";
-    let selectedIso = "2026-12-23";
 
     function monthAlertType(mObj) {
       const daysInMonth = new Date(mObj.year, mObj.month + 1, 0).getDate();
       const firstIso = toIso(mObj.year, mObj.month, 1);
       const lastIso = toIso(mObj.year, mObj.month, daysInMonth);
       let hasRed = false, hasCheck = false;
-      CAL_BLOCKS.forEach(b => {
+      APP.calendar.blocks.forEach(b => {
         if (b.start <= lastIso && b.end >= firstIso) {
           const st = computeBlockStatus(b);
           if (st === "mismatch") hasRed = true;
@@ -1202,7 +1108,7 @@
       const daysInMonth = new Date(mObj.year, mObj.month + 1, 0).getDate();
       const firstIso = toIso(mObj.year, mObj.month, 1);
       const lastIso = toIso(mObj.year, mObj.month, daysInMonth);
-      const monthEvts = Object.entries(DAY_EVENTS)
+      const monthEvts = Object.entries(APP.calendar.day_events)
         .filter(([iso]) => iso >= firstIso && iso <= lastIso)
         .sort(([a], [b]) => a.localeCompare(b));
 
@@ -1213,7 +1119,7 @@
       }
 
       wrap.innerHTML = monthEvts.map(([iso, ev]) => {
-        const isSel = iso === selectedIso;
+        const isSel = iso === APP.selectedIso;
         const impCls = ev.impact >= 5
           ? "bg-[var(--error)] text-[var(--primary-foreground)]"
           : ev.impact === 4
@@ -1223,7 +1129,7 @@
           <button type="button" data-evt-iso="${iso}"
             class="evt-quick-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-colors ${isSel ? 'bg-[var(--accent)] border-[var(--primary)] text-[var(--foreground)] font-semibold' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)]'}">
             <span class="font-mono font-bold text-[11px] text-[var(--primary)]">${fmtShortDate(iso)}</span>
-            <span>${ev.label}</span>
+            <span>${escapeHtml(ev.label)}</span>
             <span class="px-1 py-0.2 rounded text-[10px] font-bold ${impCls}">${ev.impact}/5</span>
           </button>
         `;
@@ -1231,7 +1137,7 @@
 
       wrap.querySelectorAll(".evt-quick-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          selectedIso = btn.dataset.evtIso;
+          APP.selectedIso = btn.dataset.evtIso;
           renderCalendar();
           document.getElementById("cal-day-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
@@ -1242,7 +1148,6 @@
       const container = document.getElementById("cal-day-detail");
       const [y, m, d] = plan.iso.split("-").map(Number);
       const isRed = plan.status === "mismatch";
-      const isCheck = plan.status === "check";
       const statusMeta = {
         mismatch:    { text: `ALERTA ROJA · NO CUADRA${plan.actId ? " (" + plan.actId + ")" : ""}`, cls: "bg-[var(--error)] text-[var(--primary-foreground)]" },
         check:       { text: "VERIFICAR EN AIRBNB", cls: "bg-[var(--warning)] text-[var(--primary-foreground)]" },
@@ -1255,12 +1160,16 @@
       container.classList.toggle("border-2", isRed);
       container.classList.toggle("border-[var(--border)]", !isRed);
 
+      const RULE_DEFS = APP.config.rule_defs;
+      const ruleOrder = ["R6", "BASE", "R5", "R4", "R2", "R3", "R1"];
       const dayType = plan.isWeekend ? "Fin de semana (V–S · +10 %)" : "Entre semana (L–J)";
+      const block = plan.blockRef;
+
       container.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
           <div>
             <p class="text-xs text-[var(--muted-foreground)]">${DAY_NAMES[plan.jsDay]} · ${dayType}</p>
-            <h3 class="text-base font-bold text-[var(--foreground)]">${d} de ${CAL_MONTHS[calMonthIdx].full}</h3>
+            <h3 class="text-base font-bold text-[var(--foreground)]">${d} de ${APP.calendar.months[APP.calMonthIdx].full}</h3>
           </div>
           <span class="px-2.5 py-1 rounded-md text-xs font-semibold ${statusMeta.cls}">${statusMeta.text}</span>
         </div>
@@ -1269,7 +1178,7 @@
           <div class="rounded-lg bg-[var(--background)] border-2 border-[var(--error)] p-3 text-xs space-y-1">
             <div class="font-bold text-[var(--error)] uppercase">Desajuste detectado automáticamente</div>
             <div class="flex flex-wrap items-center gap-2 text-[var(--foreground)]">
-              <span><strong>Tienes en Airbnb:</strong> <code class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono">${plan.curLabel}</code></span>
+              <span><strong>Tienes en Airbnb:</strong> <code class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono">${escapeHtml(plan.curLabel)}</code></span>
               <span class="font-bold text-[var(--error)]">→</span>
               <span><strong>Debes poner:</strong> <code class="px-1.5 py-0.5 rounded font-mono text-[var(--primary-foreground)]" style="background:${plan.ruleDef.color};">${plan.ruleDef.short} (mín. ${plan.minNights}n)</code></span>
             </div>
@@ -1293,38 +1202,112 @@
           </div>
         </div>
 
+        ${block ? `
+          <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <strong class="text-[var(--foreground)]">Gestionar bloque (${fmtShortDate(block.start)} – ${fmtShortDate(block.end)})</strong>
+              ${block.last_updated_by === "web" ? `<span class="text-[10px] font-mono text-[var(--primary)]">editado web</span>` : ""}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <label class="space-y-0.5">
+                <span class="text-[11px] text-[var(--muted-foreground)] block">Regla objetivo</span>
+                <select id="cal-edit-rule" class="w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-mono text-[var(--foreground)]">
+                  ${ruleOrder.map(k => `<option value="${k}" ${block.rule === k ? "selected" : ""}>${RULE_DEFS[k].short} (${RULE_DEFS[k].lj})</option>`).join("")}
+                </select>
+              </label>
+              <label class="space-y-0.5">
+                <span class="text-[11px] text-[var(--muted-foreground)] block">Estancia mín.</span>
+                <select id="cal-edit-min" class="w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-mono text-[var(--foreground)]">
+                  ${[1, 2, 3, 4, 5, 6, 7].map(n => `<option value="${n}" ${block.minNights === n ? "selected" : ""}>${n} ${n === 1 ? "noche" : "noches"}</option>`).join("")}
+                </select>
+              </label>
+              <div class="flex items-end">
+                <button type="button" id="cal-mark-applied-btn" class="w-full px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[var(--success)] text-[var(--primary-foreground)] hover:opacity-90">
+                  Ya aplicado en Airbnb ✓
+                </button>
+              </div>
+            </div>
+          </div>
+        ` : ""}
+
         ${plan.warn ? `
           <div class="rounded-lg bg-[var(--background)] border border-[var(--error)] p-2.5 text-xs text-[var(--error)] font-medium">
-            ⚠ ${plan.warn}
+            ⚠ ${escapeHtml(plan.warn)}
           </div>
         ` : ""}
 
         <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 space-y-1.5 text-xs">
-          <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Configuración actual:</strong> ${plan.curLabel}</div>
-          <div class="text-[var(--foreground)] leading-relaxed"><strong>Qué aplicar en Airbnb:</strong> ${plan.instruction}</div>
+          <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Configuración actual:</strong> ${escapeHtml(plan.curLabel)}</div>
+          <div class="text-[var(--foreground)] leading-relaxed"><strong>Qué aplicar en Airbnb:</strong> ${escapeHtml(plan.instruction)}</div>
         </div>
 
         <div class="space-y-1.5 text-xs text-[var(--muted-foreground)]">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div><strong class="text-[var(--foreground)]">Evento Donostia:</strong> ${plan.event}</div>
-            ${plan.impact >= 3 ? `<button type="button" id="detail-jump-demanda" class="text-[11px] font-semibold text-[var(--link)] hover:underline shrink-0">Ver en Radar Demanda →</button>` : ""}
+            <div><strong class="text-[var(--foreground)]">Evento Donostia:</strong> ${escapeHtml(plan.event)}</div>
+            ${plan.impact >= 3 ? `<button type="button" id="detail-jump-demanda" class="text-[11px] font-semibold text-[var(--link)] hover:underline shrink-0">Ver en Ag. 2 · Demanda →</button>` : ""}
           </div>
-          <div><strong class="text-[var(--foreground)]">Compset Tier 1 / Ocupación:</strong> ${plan.compset}</div>
-          <div><strong class="text-[var(--foreground)]">Fiscalidad / Tasa:</strong> ${plan.tax}</div>
+          <div><strong class="text-[var(--foreground)]">Compset Tier 1 / Ocupación:</strong> ${escapeHtml(plan.compset)}</div>
+          <div><strong class="text-[var(--foreground)]">Fiscalidad / Tasa:</strong> ${escapeHtml(plan.tax)}</div>
         </div>
       `;
 
       const jumpBtn = document.getElementById("detail-jump-demanda");
       if (jumpBtn) {
-        jumpBtn.addEventListener("click", () => setActiveTab("demanda"));
+        jumpBtn.addEventListener("click", () => setActiveTab("agent_2"));
+      }
+
+      if (block) {
+        document.getElementById("cal-edit-rule").addEventListener("change", (e) => {
+          block.rule = e.target.value;
+          block.last_updated_by = "web";
+          block.updated_at = nowIso();
+          markDirty("calendar");
+          renderCalendar();
+          renderBlock3PricingSummary();
+          renderAgent4();
+        });
+        document.getElementById("cal-edit-min").addEventListener("change", (e) => {
+          block.minNights = Number(e.target.value);
+          block.last_updated_by = "web";
+          block.updated_at = nowIso();
+          markDirty("calendar");
+          renderCalendar();
+          renderBlock3PricingSummary();
+          renderAgent4();
+        });
+        document.getElementById("cal-mark-applied-btn").addEventListener("click", () => {
+          const rDef = RULE_DEFS[block.rule];
+          block.curRule = block.rule;
+          block.curMin = block.minNights;
+          block.promoOverlap = false;
+          block.curLabel = `${rDef.short} (mín. ${block.minNights}n)`;
+          block.status = "done";
+          block.warn = null;
+          block.last_updated_by = "web";
+          block.updated_at = nowIso();
+
+          if (block.actId) {
+            const linked = (APP.calendar.pricing_suggestions || []).find(s => s.id === block.actId);
+            if (linked) {
+              linked.status = "done";
+              linked.last_updated_by = "web";
+              linked.updated_at = nowIso();
+            }
+          }
+          markDirty("calendar");
+          renderCalendar();
+          renderBlock3PricingSummary();
+          renderAgent4();
+        });
       }
     }
 
     function renderMonthBlocks(mObj) {
+      const RULE_DEFS = APP.config.rule_defs;
       const daysInMonth = new Date(mObj.year, mObj.month + 1, 0).getDate();
       const firstIso = toIso(mObj.year, mObj.month, 1);
       const lastIso = toIso(mObj.year, mObj.month, daysInMonth);
-      const blocks = CAL_BLOCKS.filter(b => b.start <= lastIso && b.end >= firstIso);
+      const blocks = APP.calendar.blocks.filter(b => b.start <= lastIso && b.end >= firstIso);
       const wrap = document.getElementById("cal-month-blocks");
 
       if (blocks.length === 0) {
@@ -1333,7 +1316,7 @@
       }
 
       wrap.innerHTML = blocks.map(b => {
-        const r = RULE_DEFS[b.rule];
+        const r = RULE_DEFS[b.rule] || RULE_DEFS.BASE;
         const effStart = b.start < firstIso ? firstIso : b.start;
         const effEnd = b.end > lastIso ? lastIso : b.end;
         const st = computeBlockStatus(b);
@@ -1354,41 +1337,41 @@
               </div>
               ${badge}
             </div>
-            ${isRed ? `<div class="text-[11px] text-[var(--error)] font-medium">Tienes: ${b.curLabel} → Pon: ${r.short} (mín. ${b.minNights}n)</div>` : ""}
+            ${isRed ? `<div class="text-[11px] text-[var(--error)] font-medium">Tienes: ${escapeHtml(b.curLabel)} → Pon: ${r.short} (mín. ${b.minNights}n)</div>` : ""}
             <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[var(--muted-foreground)]">
-              <span>${b.event}</span>
+              <span>${escapeHtml(b.event)}</span>
               <span class="font-mono text-[var(--foreground)] font-semibold">${r.lj} / ${r.vs}</span>
             </div>
-            ${b.warn ? `<div class="text-[11px] font-medium text-[var(--error)]">⚠ ${b.warn}</div>` : ""}
+            ${b.warn ? `<div class="text-[11px] font-medium text-[var(--error)]">⚠ ${escapeHtml(b.warn)}</div>` : ""}
           </button>
         `;
       }).join("");
 
       wrap.querySelectorAll(".block-jump").forEach(btn => {
         btn.addEventListener("click", () => {
-          selectedIso = btn.dataset.jumpIso;
+          APP.selectedIso = btn.dataset.jumpIso;
           renderCalendar();
         });
       });
     }
 
     function renderCalendar() {
-      stylePills(".cal-mode-btn", "data-cal-mode", calMode);
-      const mObj = CAL_MONTHS[calMonthIdx];
+      stylePills(".cal-mode-btn", "data-cal-mode", APP.calMode);
+      const CAL_MONTHS = APP.calendar.months;
+      const mObj = CAL_MONTHS[APP.calMonthIdx];
       document.getElementById("cal-month-title").textContent = mObj.full;
-      document.getElementById("cal-prev-btn").disabled = calMonthIdx === 0;
-      document.getElementById("cal-next-btn").disabled = calMonthIdx === CAL_MONTHS.length - 1;
-      document.getElementById("cal-prev-btn").classList.toggle("opacity-40", calMonthIdx === 0);
-      document.getElementById("cal-next-btn").classList.toggle("opacity-40", calMonthIdx === CAL_MONTHS.length - 1);
+      document.getElementById("cal-prev-btn").disabled = APP.calMonthIdx === 0;
+      document.getElementById("cal-next-btn").disabled = APP.calMonthIdx === CAL_MONTHS.length - 1;
+      document.getElementById("cal-prev-btn").classList.toggle("opacity-40", APP.calMonthIdx === 0);
+      document.getElementById("cal-next-btn").classList.toggle("opacity-40", APP.calMonthIdx === CAL_MONTHS.length - 1);
 
       const daysInMonth = new Date(mObj.year, mObj.month + 1, 0).getDate();
       const firstIso = toIso(mObj.year, mObj.month, 1);
       const lastIso = toIso(mObj.year, mObj.month, daysInMonth);
-      if (selectedIso < firstIso || selectedIso > lastIso) {
-        selectedIso = pickDefaultDayForMonth(mObj);
+      if (APP.selectedIso < firstIso || APP.selectedIso > lastIso) {
+        APP.selectedIso = pickDefaultDayForMonth(mObj);
       }
 
-      /* Count red mismatches and checks in month */
       let redCount = 0, checkCount = 0;
       for (let d = 1; d <= daysInMonth; d++) {
         const p = getDayPlan(toIso(mObj.year, mObj.month, d), new Date(mObj.year, mObj.month, d).getDay());
@@ -1402,10 +1385,9 @@
         ? `<span class="font-mono">${mObj.horizon}</span> · <strong class="text-[var(--warning)]">${checkCount} días por verificar</strong>`
         : `<span class="font-mono">${mObj.horizon}</span> · <strong class="text-[var(--success)]">Todo cuadra ✓</strong>`;
 
-      /* Month pills */
       const pillsEl = document.getElementById("cal-month-pills");
       pillsEl.innerHTML = CAL_MONTHS.map((m, idx) => {
-        const active = idx === calMonthIdx;
+        const active = idx === APP.calMonthIdx;
         const alertType = monthAlertType(m);
         const dotColor = alertType === "mismatch"
           ? (active ? "bg-[var(--primary-foreground)]" : "bg-[var(--error)]")
@@ -1421,13 +1403,12 @@
       }).join("");
       pillsEl.querySelectorAll(".cal-month-pill").forEach(btn => {
         btn.addEventListener("click", () => {
-          calMonthIdx = Number(btn.dataset.monthIdx);
-          selectedIso = pickDefaultDayForMonth(CAL_MONTHS[calMonthIdx]);
+          APP.calMonthIdx = Number(btn.dataset.monthIdx);
+          APP.selectedIso = pickDefaultDayForMonth(CAL_MONTHS[APP.calMonthIdx]);
           renderCalendar();
         });
       });
 
-      /* Grid (Monday = 0 ... Sunday = 6) */
       const firstJsDay = new Date(mObj.year, mObj.month, 1).getDay();
       const startOffset = (firstJsDay + 6) % 7;
       let html = "";
@@ -1440,12 +1421,12 @@
         const jsDay = new Date(mObj.year, mObj.month, d).getDay();
         const iso = toIso(mObj.year, mObj.month, d);
         const p = getDayPlan(iso, jsDay);
-        if (iso === selectedIso) selectedPlan = p;
+        if (iso === APP.selectedIso) selectedPlan = p;
 
-        const isSelected = iso === selectedIso;
+        const isSelected = iso === APP.selectedIso;
         const isRed = p.status === "mismatch";
         const isCheck = p.status === "check";
-        const dimmed = p.isPast || (calMode === "changes" && !isRed && !isCheck);
+        const dimmed = p.isPast || (APP.calMode === "changes" && !isRed && !isCheck);
         const priceDisplay = `${Math.round(p.price)}€`;
 
         const borderStyle = isSelected
@@ -1470,7 +1451,7 @@
               ${isRed
                 ? `<span class="inline-flex items-center justify-center w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[var(--error)] text-[var(--primary-foreground)] text-[9px] sm:text-[10px] font-bold leading-none shrink-0" title="No cuadra con Airbnb">!</span>`
                 : isCheck
-                ? `<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[var(--warning)] text-[var(--primary-foreground)] text-[9px] font-bold leading-none shrink-0" title="Verificar en Airbnb">?</span>`
+                ? `<span class="inline-flex items-center justify-center w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[var(--warning)] text-[var(--primary-foreground)] text-[9px] font-bold leading-none shrink-0" title="Verificar en Airbnb">?</span>`
                 : ""
               }
             </div>
@@ -1478,7 +1459,7 @@
               ${p.isPast ? "—" : priceDisplay}
             </div>
             ${p.dayEvt && !p.isPast
-              ? `<div class="w-full truncate text-[9px] sm:text-[10px] font-semibold leading-tight ${p.dayEvt.impact >= 4 ? 'text-[var(--error)]' : 'text-[var(--muted-foreground)]'}" title="${p.dayEvt.label}">${p.dayEvt.short}</div>`
+              ? `<div class="w-full truncate text-[9px] sm:text-[10px] font-semibold leading-tight ${p.dayEvt.impact >= 4 ? 'text-[var(--error)]' : 'text-[var(--muted-foreground)]'}" title="${escapeHtml(p.dayEvt.label)}">${escapeHtml(p.dayEvt.short)}</div>`
               : `<div class="h-[11px] sm:h-[13px]"></div>`
             }
             <div class="w-full">
@@ -1495,7 +1476,7 @@
       gridEl.innerHTML = html;
       gridEl.querySelectorAll(".cal-cell").forEach(btn => {
         btn.addEventListener("click", () => {
-          selectedIso = btn.dataset.iso;
+          APP.selectedIso = btn.dataset.iso;
           renderCalendar();
         });
       });
@@ -1505,37 +1486,66 @@
       renderMonthBlocks(mObj);
     }
 
-    document.getElementById("cal-jump-events-btn").addEventListener("click", () => setActiveTab("demanda"));
-    document.getElementById("cal-prev-btn").addEventListener("click", () => {
-      if (calMonthIdx > 0) {
-        calMonthIdx--;
-        selectedIso = pickDefaultDayForMonth(CAL_MONTHS[calMonthIdx]);
-        renderCalendar();
-      }
-    });
-    document.getElementById("cal-next-btn").addEventListener("click", () => {
-      if (calMonthIdx < CAL_MONTHS.length - 1) {
-        calMonthIdx++;
-        selectedIso = pickDefaultDayForMonth(CAL_MONTHS[calMonthIdx]);
-        renderCalendar();
-      }
-    });
-    document.querySelectorAll(".cal-mode-btn").forEach(b => b.addEventListener("click", () => {
-      calMode = b.dataset.calMode;
-      renderCalendar();
-    }));
-    renderCalendar();
+    /* =========================================================================
+       SHARED AGENT HEADER RENDERER (DESC + STATUS + KPIS + HISTORY)
+       ========================================================================= */
+    function renderAgentHeader(containerId, ag) {
+      const stMeta = ag.status === "warning"
+        ? { label: "Requiere atención", cls: "bg-[var(--warning)] text-[var(--primary-foreground)]" }
+        : { label: "Activo · OK", cls: "bg-[var(--success)] text-[var(--primary-foreground)]" };
 
-    function renderCompsetChart() {
+      const historyHtml = (ag.history || []).map(h =>
+        `<li class="text-xs text-[var(--muted-foreground)]"><strong class="font-mono text-[var(--foreground)]">${escapeHtml(h.date)}:</strong> ${escapeHtml(h.summary)}</li>`
+      ).join("");
+
+      document.getElementById(containerId).innerHTML = `
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-bold text-[var(--foreground)]">${escapeHtml(ag.name)}</h2>
+                <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${stMeta.cls}">${stMeta.label}</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(ag.description)}</p>
+            </div>
+            <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">Última corrida: ${escapeHtml(ag.last_run)}</span>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            ${(ag.kpis || []).map(k => `
+              <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 space-y-0.5">
+                <span class="text-[11px] text-[var(--muted-foreground)] block">${escapeHtml(k.label)}</span>
+                <span class="text-base font-bold font-mono tabular-nums text-[var(--foreground)]">${escapeHtml(k.value)}</span>
+                <span class="text-[11px] text-[var(--muted-foreground)] block">${escapeHtml(k.sub)}</span>
+              </div>
+            `).join("")}
+          </div>
+          ${historyHtml ? `
+            <div class="pt-2 border-t border-[var(--border)]">
+              <span class="text-[11px] font-semibold uppercase text-[var(--muted-foreground)] block mb-1">Historial de ejecuciones</span>
+              <ul class="space-y-0.5 list-disc pl-4">${historyHtml}</ul>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       TAB 3: AGENTE 1 — COMPSET
+       ========================================================================= */
+    function renderAgent1() {
+      const ag = APP.agents.agents.agent_1;
+      renderAgentHeader("ag1-header", ag);
+
+      // Chart
       const wrap = document.getElementById("compset-chart-wrap");
       const detail = document.getElementById("compset-window-detail");
+      const wins = ag.windows || [];
       const w = 740, h = 250, padL = 46, padR = 16, padT = 20, padB = 42;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
       const maxVal = 400;
       const ticks = [0, 100, 200, 300, 400];
       const yOf = v => padT + plotH - (v / maxVal) * plotH;
-      const groupW = plotW / COMPSET_WINDOWS.length;
+      const groupW = plotW / Math.max(wins.length, 1);
       const barW = Math.min(24, (groupW - 24) / 3);
 
       let svg = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[560px] h-auto" role="img" aria-label="Comparativa de precios por noche">`;
@@ -1544,8 +1554,7 @@
         svg += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="${t === 0 ? '' : '3 3'}" />`;
         svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${t}€</text>`;
       });
-
-      COMPSET_WINDOWS.forEach((win, i) => {
+      wins.forEach((win, i) => {
         const gx = padL + i * groupW + groupW / 2;
         const bars = [
           { val: win.own, color: "var(--chart-1)" },
@@ -1561,103 +1570,198 @@
           svg += `<rect class="svg-bar" x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="3" fill="${b.color}" />`;
           svg += `<text x="${bx + barW / 2}" y="${by - 5}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${Math.round(b.val)}</text>`;
         });
-        svg += `<text x="${gx}" y="${h - 14}" text-anchor="middle" font-size="12" fill="var(--foreground)">${win.label}</text>`;
+        svg += `<text x="${gx}" y="${h - 14}" text-anchor="middle" font-size="12" fill="var(--foreground)">${escapeHtml(win.label)}</text>`;
         svg += `</g>`;
       });
       svg += `</svg>`;
       wrap.innerHTML = svg;
-
       wrap.querySelectorAll(".chart-group").forEach(g => {
         const show = () => {
-          const item = COMPSET_WINDOWS[Number(g.dataset.idx)];
-          detail.innerHTML = `<strong class="text-[var(--foreground)]">${item.full}:</strong> Casa Amaren <strong class="font-mono text-[var(--foreground)]">${item.own.toFixed(2)} €/n</strong> vs Mediana T1 ajust. (+12 %) <strong class="font-mono text-[var(--foreground)]">${item.t1Adj.toFixed(2)} €/n</strong> (sin ajuste: ${item.t1Raw.toFixed(2)} €/n · rango ajust. ${item.rangeAdj}) → Brecha <strong class="font-mono text-[var(--error)]">${item.gap}</strong>.`;
+          const item = wins[Number(g.dataset.idx)];
+          detail.innerHTML = `<strong class="text-[var(--foreground)]">${escapeHtml(item.full)}:</strong> Casa Amaren <strong class="font-mono text-[var(--foreground)]">${item.own.toFixed(2)} €/n</strong> vs Mediana T1 ajust. (+12 %) <strong class="font-mono text-[var(--foreground)]">${item.t1Adj.toFixed(2)} €/n</strong> (sin ajuste: ${item.t1Raw.toFixed(2)} €/n · rango ajust. ${escapeHtml(item.rangeAdj)}) → Brecha <strong class="font-mono text-[var(--error)]">${escapeHtml(item.gap)}</strong>.`;
         };
         g.addEventListener("mouseenter", show);
         g.addEventListener("click", show);
       });
-    }
-    renderCompsetChart();
 
-    document.getElementById("occupancy-bars").innerHTML = OCCUPANCY.map(o => `
-      <div class="space-y-1 text-xs">
-        <div class="flex justify-between gap-2">
-          <span class="font-medium text-[var(--foreground)]">${o.label}</span>
-          <span class="font-mono font-bold text-[var(--foreground)]">${o.pct}%</span>
+      // Occupancy
+      document.getElementById("occupancy-bars").innerHTML = (ag.occupancy || []).map(o => `
+        <div class="space-y-1 text-xs">
+          <div class="flex justify-between gap-2">
+            <span class="font-medium text-[var(--foreground)]">${escapeHtml(o.label)}</span>
+            <span class="font-mono font-bold text-[var(--foreground)]">${o.pct}%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+            <div class="h-full rounded-full" style="width:${Math.max(o.pct, 0)}%; background:${o.color};"></div>
+          </div>
+          <p class="text-[var(--muted-foreground)]">${escapeHtml(o.note)}</p>
         </div>
-        <div class="w-full h-2.5 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
-          <div class="h-full rounded-full" style="width:${Math.max(o.pct, 0)}%; background:${o.color};"></div>
-        </div>
-        <p class="text-[var(--muted-foreground)]">${o.note}</p>
-      </div>
-    `).join("");
+      `).join("");
 
-    let cmpFilter = "all";
-    function renderCompsetTable() {
-      stylePills(".cmp-filter", "data-tier", cmpFilter);
-      const rows = cmpFilter === "all" ? COMPSET : COMPSET.filter(c => c.tier === cmpFilter);
-      document.getElementById("cmp-tbody").innerHTML = rows.map(c => `
-        <tr class="align-top hover:bg-[var(--background)]">
+      // Directory table
+      stylePills(".cmp-filter", "data-tier", APP.cmpFilter);
+      const rows = APP.cmpFilter === "all" ? ag.directory : ag.directory.filter(c => c.tier === APP.cmpFilter);
+      const tbody = document.getElementById("cmp-tbody");
+      tbody.innerHTML = rows.map(c => `
+        <tr class="align-top hover:bg-[var(--background)] ${c.status === 'rejected' ? 'opacity-50' : ''}">
           <td class="py-2.5 pr-2 whitespace-nowrap">
-            <div class="font-mono font-bold text-[var(--foreground)]">${c.id}</div>
+            <div class="font-mono font-bold text-[var(--foreground)]">${escapeHtml(c.id)}</div>
             <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-xs font-medium ${c.tier === 'T1' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${c.tier === 'T1' ? 'Tier 1' : 'Tier 2'}</span>
           </td>
           <td class="py-2.5 pr-2">
-            <a href="${c.url}" target="_blank" rel="noopener noreferrer" class="font-medium text-[var(--link)] hover:underline">${c.name} ↗</a>
-            <div class="text-[var(--muted-foreground)]">${c.barrio}</div>
+            <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer" class="font-medium text-[var(--link)] hover:underline">${escapeHtml(c.name)} ↗</a>
+            <div class="text-[var(--muted-foreground)]">${escapeHtml(c.barrio)}</div>
           </td>
           <td class="py-2.5 pr-2 whitespace-nowrap">
-            <div class="text-[var(--foreground)]">${c.dist}</div>
-            <div class="text-[var(--muted-foreground)]">${c.park}</div>
+            <div class="text-[var(--foreground)]">${escapeHtml(c.dist)}</div>
+            <div class="text-[var(--muted-foreground)]">${escapeHtml(c.park)}</div>
           </td>
           <td class="py-2.5 pr-2 whitespace-nowrap">
-            <div class="font-medium text-[var(--foreground)]">${c.rating}</div>
-            <div class="font-mono text-[var(--muted-foreground)]">${c.ess}</div>
+            <div class="font-medium text-[var(--foreground)]">${escapeHtml(c.rating)}</div>
+            <div class="font-mono text-[var(--muted-foreground)]">${escapeHtml(c.ess)}</div>
           </td>
-          <td class="py-2.5 pr-2 whitespace-nowrap font-mono">${c.min}</td>
-          <td class="py-2.5 pr-2 whitespace-nowrap font-mono">${c.w1}</td>
-          <td class="py-2.5 pr-2 whitespace-nowrap font-mono">${c.w2}</td>
-          <td class="py-2.5 pr-2 whitespace-nowrap font-mono">${c.w3}</td>
-          <td class="py-2.5 pr-2 whitespace-nowrap font-mono">${c.w4}</td>
-          <td class="py-2.5 pr-2 whitespace-nowrap font-mono">${c.w5}</td>
-          <td class="py-2.5 whitespace-nowrap text-[var(--muted-foreground)]">${c.occ}</td>
+          <td class="py-2.5 pr-2 whitespace-nowrap font-mono">${escapeHtml(c.min)}</td>
+          <td class="py-2.5 pr-2 whitespace-nowrap font-mono">${escapeHtml(c.w1)}</td>
+          <td class="py-2.5 pr-2 whitespace-nowrap font-mono">${escapeHtml(c.w2)}</td>
+          <td class="py-2.5 pr-2 whitespace-nowrap font-mono">${escapeHtml(c.w3)}</td>
+          <td class="py-2.5 pr-2 whitespace-nowrap font-mono">${escapeHtml(c.w4)}</td>
+          <td class="py-2.5 pr-2 whitespace-nowrap font-mono">${escapeHtml(c.w5)}</td>
+          <td class="py-2.5 pr-2 whitespace-nowrap text-[var(--muted-foreground)]">${escapeHtml(c.occ)}</td>
+          <td class="py-2.5 whitespace-nowrap">
+            <select data-cmp-id="${escapeHtml(c.id)}" class="cmp-status-sel rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs text-[var(--foreground)]">
+              <option value="approved" ${c.status === "approved" ? "selected" : ""}>Activo</option>
+              <option value="pending" ${c.status === "pending" ? "selected" : ""}>Vigilancia</option>
+              <option value="rejected" ${c.status === "rejected" ? "selected" : ""}>Descartar</option>
+            </select>
+          </td>
         </tr>
       `).join("");
-    }
-    document.querySelectorAll(".cmp-filter").forEach(b => b.addEventListener("click", () => {
-      cmpFilter = b.dataset.tier;
-      renderCompsetTable();
-    }));
-    renderCompsetTable();
 
-    let evtFilter = "all";
-    function renderEvents() {
-      stylePills(".evt-filter", "data-impact", evtFilter);
-      const list = evtFilter === "all" ? EVENTS : EVENTS.filter(e => String(e.impact) === evtFilter);
-      document.getElementById("events-grid").innerHTML = list.map(e => {
+      tbody.querySelectorAll(".cmp-status-sel").forEach(sel => {
+        sel.addEventListener("change", (e) => {
+          const item = ag.directory.find(x => x.id === e.target.dataset.cmpId);
+          if (!item) return;
+          item.status = e.target.value;
+          item.last_updated_by = "web";
+          item.updated_at = nowIso();
+          markDirty("agents");
+          renderAgent1();
+        });
+      });
+    }
+
+    /* =========================================================================
+       TAB 4: AGENTE 2 — RADAR DEMANDA
+       ========================================================================= */
+    function renderAgent2() {
+      const ag = APP.agents.agents.agent_2;
+      renderAgentHeader("ag2-header", ag);
+      stylePills(".evt-filter", "data-impact", APP.evtFilter);
+
+      const list = APP.evtFilter === "all"
+        ? ag.events
+        : ag.events.filter(e => String(e.impact) === APP.evtFilter);
+
+      const grid = document.getElementById("events-grid");
+      grid.innerHTML = list.map(e => {
         const badgeClass = e.impact === 5
           ? "bg-[var(--error)] text-[var(--primary-foreground)]"
           : e.impact === 4
           ? "bg-[var(--warning)] text-[var(--primary-foreground)]"
           : "bg-[var(--secondary)] text-[var(--secondary-foreground)]";
         return `
-          <article class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 flex flex-col justify-between gap-2">
+          <article class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 flex flex-col justify-between gap-2.5 ${e.status === 'rejected' ? 'opacity-50' : ''}">
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-mono text-[var(--muted-foreground)]">${e.dates}</span>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">${escapeHtml(e.dates)}</span>
                 <span class="px-2 py-0.5 rounded text-xs font-semibold ${badgeClass}">${e.impact}/5</span>
               </div>
-              <h3 class="text-sm font-bold text-[var(--foreground)]">${e.title}</h3>
+              <h4 class="text-sm font-bold text-[var(--foreground)]">${escapeHtml(e.title)}</h4>
+              <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(e.profile)}</p>
             </div>
-            <p class="text-xs text-[var(--muted-foreground)]">${e.profile}</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+              <select data-evt-id="${escapeHtml(e.id)}" class="evt-status-sel rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs text-[var(--foreground)]">
+                <option value="pending" ${e.status === "pending" ? "selected" : ""}>Pendiente</option>
+                <option value="approved" ${e.status === "approved" ? "selected" : ""}>Validado</option>
+                <option value="rejected" ${e.status === "rejected" ? "selected" : ""}>Descartado</option>
+              </select>
+              ${e.focus_date ? `<button type="button" data-evt-jump="${escapeHtml(e.focus_date)}" class="evt-cal-jump text-xs font-semibold text-[var(--link)] hover:underline">Ver en calendario →</button>` : ""}
+            </div>
           </article>
         `;
       }).join("");
+
+      grid.querySelectorAll(".evt-status-sel").forEach(sel => {
+        sel.addEventListener("change", (e) => {
+          const item = ag.events.find(x => x.id === e.target.dataset.evtId);
+          if (!item) return;
+          item.status = e.target.value;
+          item.last_updated_by = "web";
+          item.updated_at = nowIso();
+          markDirty("agents");
+          renderAgent2();
+        });
+      });
+      grid.querySelectorAll(".evt-cal-jump").forEach(btn => {
+        btn.addEventListener("click", () => jumpToCalendarDate(btn.dataset.evtJump));
+      });
     }
-    document.querySelectorAll(".evt-filter").forEach(b => b.addEventListener("click", () => {
-      evtFilter = b.dataset.impact;
-      renderEvents();
-    }));
-    renderEvents();
+
+    /* =========================================================================
+       TAB 5: AGENTE 3 — FISCALIDAD & SIMULADOR
+       ========================================================================= */
+    function renderAgent3() {
+      const ag = APP.agents.agents.agent_3;
+      renderAgentHeader("ag3-header", ag);
+
+      const borderTone = {
+        error: "border-l-[var(--error)]",
+        warning: "border-l-[var(--warning)]",
+        primary: "border-l-[var(--primary)]",
+        neutral: "border-l-[var(--chart-4)]"
+      };
+      const badgeTone = {
+        error: "bg-[var(--error)] text-[var(--primary-foreground)]",
+        warning: "bg-[var(--warning)] text-[var(--primary-foreground)]",
+        primary: "bg-[var(--secondary)] text-[var(--secondary-foreground)]",
+        neutral: "bg-[var(--secondary)] text-[var(--secondary-foreground)]"
+      };
+
+      const grid = document.getElementById("fiscal-alerts-grid");
+      grid.innerHTML = (ag.alerts || []).map(a => `
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] border-l-4 ${borderTone[a.tone] || 'border-l-[var(--primary)]'} p-4 flex flex-col justify-between gap-2.5">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-[var(--foreground)]">${escapeHtml(a.concept)}</h3>
+              <span class="px-2 py-0.5 rounded text-xs font-medium ${badgeTone[a.tone] || badgeTone.neutral}">${escapeHtml(a.badge)}</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(a.detail)}</p>
+            <p class="text-xs text-[var(--foreground)]"><strong>Acción:</strong> ${escapeHtml(a.action)}</p>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs">
+            <span class="text-[11px] font-mono text-[var(--muted-foreground)]">${escapeHtml(a.id)}${a.last_updated_by === "web" ? " · editado web" : ""}</span>
+            <select data-fis-id="${escapeHtml(a.id)}" class="fis-status-sel rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs text-[var(--foreground)]">
+              <option value="pending" ${a.status === "pending" ? "selected" : ""}>Pendiente</option>
+              <option value="approved" ${a.status === "approved" ? "selected" : ""}>Revisado</option>
+              <option value="done" ${a.status === "done" ? "selected" : ""}>Resuelto</option>
+              <option value="rejected" ${a.status === "rejected" ? "selected" : ""}>Descartado</option>
+            </select>
+          </div>
+        </div>
+      `).join("");
+
+      grid.querySelectorAll(".fis-status-sel").forEach(sel => {
+        sel.addEventListener("change", (e) => {
+          const item = ag.alerts.find(x => x.id === e.target.dataset.fisId);
+          if (!item) return;
+          item.status = e.target.value;
+          item.last_updated_by = "web";
+          item.updated_at = nowIso();
+          markDirty("agents");
+          renderAgent3();
+        });
+      });
+    }
 
     const simRate = document.getElementById("sim-rate");
     const simNights = document.getElementById("sim-nights");
@@ -1665,8 +1769,8 @@
     const simClean = document.getElementById("sim-clean");
     const simFee = document.getElementById("sim-fee");
     const simSummer = document.getElementById("sim-summer");
-
     const fmt = v => `${v.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+
     function renderSim() {
       const rate = Number(simRate.value);
       const nights = Number(simNights.value);
@@ -1731,35 +1835,124 @@
         `Si absorbieras la tasa turística dentro de la tarifa base en lugar de cobrarla aparte, perderías un −${absorbImpactPct.toFixed(1)} % adicional sobre el subtotal (sin contar la comisión extra de Airbnb).`;
     }
     [simRate, simNights, simAdults, simClean, simFee, simSummer].forEach(el => el.addEventListener("input", renderSim));
-    renderSim();
 
-    document.getElementById("subscores-grid").innerHTML = SUBSCORES.map(s => `
-      <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 space-y-1.5">
-        <div class="flex justify-between items-baseline gap-1 text-xs">
-          <span class="text-[var(--muted-foreground)]">${s.label}</span>
-          <span class="font-mono font-bold text-[var(--foreground)]">${s.val.toFixed(1)}</span>
-        </div>
-        <div class="w-full h-2 rounded-full bg-[var(--card)] overflow-hidden">
-          <div class="h-full rounded-full" style="width:${(s.val / 5) * 100}%; background:${s.color};"></div>
-        </div>
-      </div>
-    `).join("");
+    /* =========================================================================
+       TAB 6: AGENTE 4 — GOBERNADOR & PRECIOS
+       ========================================================================= */
+    function renderAgent4() {
+      const ag = APP.agents.agents.agent_4;
+      renderAgentHeader("ag4-header", ag);
+      stylePills(".act-filter", "data-filter", APP.actFilter);
 
-    let mejFilter = "all";
-    function renderMejoras() {
-      stylePills(".mej-filter", "data-block", mejFilter);
-      const counts = { Pendiente: 0, Aceptado: 0, Aplicado: 0, Descartado: 0 };
-      MEJORAS.forEach(m => {
-        const st = mejStates[m.id] || "Pendiente";
-        counts[st] = (counts[st] || 0) + 1;
+      const all = APP.calendar.pricing_suggestions || [];
+      const filtered = APP.actFilter === "all" ? all : all.filter(a => (a.tags || []).includes(APP.actFilter));
+
+      const counts = { pending: 0, approved: 0, done: 0, rejected: 0 };
+      all.forEach(a => { counts[a.status] = (counts[a.status] || 0) + 1; });
+      document.getElementById("act-progress").textContent =
+        `Estado: ${counts.pending} Pendientes · ${counts.approved} Aprobadas · ${counts.done} Aplicadas · ${counts.rejected} Descartadas`;
+
+      const tbody = document.getElementById("act-tbody");
+      tbody.innerHTML = filtered.map(a => {
+        const isUrg = (a.tags || []).includes("urgente");
+        return `
+          <tr class="align-top hover:bg-[var(--background)] ${a.status === 'done' || a.status === 'rejected' ? 'opacity-65' : ''}">
+            <td class="py-3 pr-3 font-mono font-bold whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded ${isUrg ? 'bg-[var(--error)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${escapeHtml(a.id)}</span>
+            </td>
+            <td class="py-3 pr-3 whitespace-nowrap">
+              <div class="font-medium text-[var(--foreground)]">${escapeHtml(a.range)}</div>
+              <div class="text-[var(--muted-foreground)]">${a.nights} noches</div>
+            </td>
+            <td class="py-3 pr-3 text-[var(--foreground)] leading-relaxed max-w-sm">${escapeHtml(a.reason)}</td>
+            <td class="py-3 pr-3 text-[var(--muted-foreground)] leading-relaxed max-w-xs">${escapeHtml(a.rule)}<div class="text-[var(--foreground)] mt-1">${escapeHtml(a.tax)}</div></td>
+            <td class="py-3 pr-3 font-mono font-semibold text-[var(--foreground)] whitespace-nowrap">${escapeHtml(a.price)}</td>
+            <td class="py-3 whitespace-nowrap space-y-1.5">
+              <select data-act-id="${escapeHtml(a.id)}" class="act-select block w-full rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs font-medium text-[var(--foreground)]">
+                <option value="pending" ${a.status === "pending" ? "selected" : ""}>Pendiente</option>
+                <option value="approved" ${a.status === "approved" ? "selected" : ""}>Aprobado</option>
+                <option value="done" ${a.status === "done" ? "selected" : ""}>Aplicado</option>
+                <option value="rejected" ${a.status === "rejected" ? "selected" : ""}>Descartado</option>
+              </select>
+              <button type="button" data-act-jump="${escapeHtml(a.focus_date)}" class="act-cal-jump text-[11px] font-semibold text-[var(--link)] hover:underline">
+                Ver en calendario →
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll(".act-select").forEach(sel => {
+        sel.addEventListener("change", (e) => {
+          const item = all.find(x => x.id === e.target.dataset.actId);
+          if (!item) return;
+          item.status = e.target.value;
+          item.last_updated_by = "web";
+          item.updated_at = nowIso();
+
+          // Sync linked calendar block when marked done
+          if (item.status === "done" && item.block_id) {
+            const blk = APP.calendar.blocks.find(b => b.id === item.block_id);
+            if (blk) {
+              const rDef = APP.config.rule_defs[blk.rule];
+              blk.curRule = blk.rule;
+              blk.curMin = blk.minNights;
+              blk.promoOverlap = false;
+              blk.curLabel = `${rDef.short} (mín. ${blk.minNights}n)`;
+              blk.status = "done";
+              blk.warn = null;
+              blk.last_updated_by = "web";
+              blk.updated_at = nowIso();
+            }
+          }
+          markDirty("calendar");
+          renderAgent4();
+          renderBlock3PricingSummary();
+          renderCalendar();
+        });
       });
-      document.getElementById("mej-progress").textContent =
-        `Progreso local: ${counts.Pendiente} Pendientes · ${counts.Aceptado} Aceptadas · ${counts.Aplicado} Aplicadas · ${counts.Descartado} Descartadas`;
 
-      const list = mejFilter === "all" ? MEJORAS : MEJORAS.filter(m => m.block === mejFilter);
+      tbody.querySelectorAll(".act-cal-jump").forEach(btn => {
+        btn.addEventListener("click", () => jumpToCalendarDate(btn.dataset.actJump));
+      });
+
+      document.getElementById("ag4-audit-notes").innerHTML = (ag.audit_notes || []).map(n => `
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-1">
+          <h4 class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(n.title)}</h4>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(n.body)}</p>
+        </div>
+      `).join("");
+    }
+
+    /* =========================================================================
+       TAB 7: AGENTE 5 — OPTIMIZADOR ANUNCIO
+       ========================================================================= */
+    function renderAgent5() {
+      const ag = APP.agents.agents.agent_5;
+      renderAgentHeader("ag5-header", ag);
+
+      document.getElementById("subscores-grid").innerHTML = (ag.subscores || []).map(s => `
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 space-y-1.5">
+          <div class="flex justify-between items-baseline gap-1 text-xs">
+            <span class="text-[var(--muted-foreground)]">${escapeHtml(s.label)}</span>
+            <span class="font-mono font-bold text-[var(--foreground)]">${s.val.toFixed(1)}</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--card)] overflow-hidden">
+            <div class="h-full rounded-full" style="width:${(s.val / 5) * 100}%; background:${s.color};"></div>
+          </div>
+        </div>
+      `).join("");
+
+      stylePills(".mej-filter", "data-block", APP.mejFilter);
+      const improvements = ag.improvements || [];
+      const counts = { pending: 0, approved: 0, done: 0, rejected: 0 };
+      improvements.forEach(m => { counts[m.status] = (counts[m.status] || 0) + 1; });
+      document.getElementById("mej-progress").textContent =
+        `Estado: ${counts.pending} Pendientes · ${counts.approved} Aceptadas · ${counts.done} Aplicadas · ${counts.rejected} Descartadas`;
+
+      const list = APP.mejFilter === "all" ? improvements : improvements.filter(m => m.block === APP.mejFilter);
       const container = document.getElementById("mej-list");
       container.innerHTML = list.map(m => {
-        const st = mejStates[m.id] || "Pendiente";
         const isCrit = m.priority === "Crítica";
         const prioBadge = isCrit
           ? "bg-[var(--error)] text-[var(--primary-foreground)]"
@@ -1767,55 +1960,72 @@
           ? "bg-[var(--warning)] text-[var(--primary-foreground)]"
           : "bg-[var(--secondary)] text-[var(--secondary-foreground)]";
         return `
-          <article class="rounded-xl bg-[var(--background)] border ${isCrit ? 'border-[var(--error)]' : 'border-[var(--border)]'} p-4 space-y-3">
+          <article class="rounded-xl bg-[var(--background)] border ${isCrit ? 'border-[var(--error)]' : 'border-[var(--border)]'} p-4 space-y-3 ${m.status === 'done' || m.status === 'rejected' ? 'opacity-65' : ''}">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${m.id}</span>
-                <span class="text-xs font-semibold text-[var(--foreground)]">${m.blockLabel}</span>
-                <span class="text-xs px-2 py-0.5 rounded font-medium ${prioBadge}">${m.priority}</span>
+                <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${escapeHtml(m.id)}</span>
+                <span class="text-xs font-semibold text-[var(--foreground)]">${escapeHtml(m.blockLabel)}</span>
+                <span class="text-xs px-2 py-0.5 rounded font-medium ${prioBadge}">${escapeHtml(m.priority)}</span>
+                ${m.last_updated_by === "web" ? `<span class="text-[10px] font-mono text-[var(--primary)]">· editado web</span>` : ""}
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" data-copy-id="${m.id}" class="copy-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)]">
+                <button type="button" data-copy-id="${escapeHtml(m.id)}" class="copy-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)]">
                   Copiar texto
                 </button>
-                <select data-mej-id="${m.id}" class="mej-select rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--foreground)]">
-                  <option value="Pendiente" ${st === "Pendiente" ? "selected" : ""}>Pendiente</option>
-                  <option value="Aceptado" ${st === "Aceptado" ? "selected" : ""}>Aceptado</option>
-                  <option value="Aplicado" ${st === "Aplicado" ? "selected" : ""}>Aplicado</option>
-                  <option value="Descartado" ${st === "Descartado" ? "selected" : ""}>Descartado</option>
+                <select data-mej-id="${escapeHtml(m.id)}" class="mej-select rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--foreground)]">
+                  <option value="pending" ${m.status === "pending" ? "selected" : ""}>Pendiente</option>
+                  <option value="approved" ${m.status === "approved" ? "selected" : ""}>Aceptado</option>
+                  <option value="done" ${m.status === "done" ? "selected" : ""}>Aplicado</option>
+                  <option value="rejected" ${m.status === "rejected" ? "selected" : ""}>Descartado</option>
                 </select>
               </div>
             </div>
-            <p class="text-xs text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Diagnóstico:</strong> ${m.diag}</p>
+            <p class="text-xs text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Diagnóstico:</strong> ${escapeHtml(m.diag)}</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3 space-y-1">
                 <div class="font-semibold uppercase text-[var(--error)]">Antes</div>
-                <pre class="whitespace-pre-wrap font-sans text-[var(--muted-foreground)] m-0">${m.before}</pre>
+                <pre class="whitespace-pre-wrap font-sans text-[var(--muted-foreground)] m-0">${escapeHtml(m.before)}</pre>
               </div>
               <div class="rounded-lg bg-[var(--card)] border border-[var(--success)] p-3 space-y-1">
                 <div class="font-semibold uppercase text-[var(--success)]">Después (sin coste · Español)</div>
-                <pre class="whitespace-pre-wrap font-sans text-[var(--foreground)] m-0">${m.after}</pre>
+                <textarea data-mej-edit="${escapeHtml(m.id)}" rows="3" class="mej-textarea w-full rounded bg-[var(--background)] border border-[var(--border)] p-2 text-xs text-[var(--foreground)] font-sans leading-relaxed">${escapeHtml(m.after)}</textarea>
               </div>
             </div>
-            <p class="text-xs text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Impacto esperado:</strong> ${m.impact}</p>
+            <p class="text-xs text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Impacto esperado:</strong> ${escapeHtml(m.impact)}</p>
           </article>
         `;
       }).join("");
 
       container.querySelectorAll(".mej-select").forEach(sel => {
         sel.addEventListener("change", (e) => {
-          mejStates[e.target.dataset.mejId] = e.target.value;
-          saveMap("ca_mej_states_20261222", mejStates);
-          renderMejoras();
+          const item = improvements.find(x => x.id === e.target.dataset.mejId);
+          if (!item) return;
+          item.status = e.target.value;
+          item.last_updated_by = "web";
+          item.updated_at = nowIso();
+          markDirty("agents");
+          renderAgent5();
+        });
+      });
+
+      container.querySelectorAll(".mej-textarea").forEach(ta => {
+        ta.addEventListener("change", (e) => {
+          const item = improvements.find(x => x.id === e.target.dataset.mejEdit);
+          if (!item) return;
+          item.after = e.target.value;
+          item.copyText = e.target.value;
+          item.last_updated_by = "web";
+          item.updated_at = nowIso();
+          markDirty("agents");
         });
       });
 
       container.querySelectorAll(".copy-btn").forEach(btn => {
         btn.addEventListener("click", async () => {
-          const item = MEJORAS.find(x => x.id === btn.dataset.copyId);
+          const item = improvements.find(x => x.id === btn.dataset.copyId);
           if (!item) return;
           try {
-            await navigator.clipboard.writeText(item.copyText);
+            await navigator.clipboard.writeText(item.copyText || item.after);
             const orig = btn.textContent;
             btn.textContent = "Copiado ✓";
             setTimeout(() => { btn.textContent = orig; }, 1400);
@@ -1826,11 +2036,161 @@
         });
       });
     }
-    document.querySelectorAll(".mej-filter").forEach(b => b.addEventListener("click", () => {
-      mejFilter = b.dataset.block;
-      renderMejoras();
+
+    function renderAll() {
+      renderHeaderAndBlock1();
+      renderBlock2Tasks();
+      renderBlock3PricingSummary();
+      renderCalLegend();
+      renderCalendar();
+      renderAgent1();
+      renderAgent2();
+      renderAgent3();
+      renderSim();
+      renderAgent4();
+      renderAgent5();
+    }
+
+    /* =========================================================================
+       STATIC EVENT WIRING (FILTERS, NAVIGATION, SYNC MODAL)
+       ========================================================================= */
+    document.getElementById("jump-calendar-btn").addEventListener("click", () => setActiveTab("calendario"));
+    document.getElementById("jump-agent4-btn").addEventListener("click", () => setActiveTab("agent_4"));
+    document.getElementById("cal-jump-events-btn").addEventListener("click", () => setActiveTab("agent_2"));
+    document.getElementById("btn-save-github").addEventListener("click", saveAllDirtyToGitHub);
+    document.getElementById("sync-reload-btn").addEventListener("click", loadAllData);
+    document.getElementById("sync-alert-close").addEventListener("click", hideSyncBanner);
+
+    document.getElementById("btn-toggle-new-task").addEventListener("click", () => {
+      document.getElementById("new-task-form").classList.toggle("hidden");
+    });
+
+    document.getElementById("new-task-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("nt-title").value.trim();
+      if (!title) return;
+      const tasks = APP.tasks.tasks;
+      const nextNum = tasks.length + 1;
+      tasks.unshift({
+        id: `OP-${String(nextNum).padStart(3, "0")}`,
+        title,
+        category: document.getElementById("nt-cat").value,
+        priority: document.getElementById("nt-prio").value,
+        due: "Manual",
+        source_agent: "web",
+        details: "",
+        status: "pending",
+        last_updated_by: "web",
+        updated_at: nowIso()
+      });
+      document.getElementById("nt-title").value = "";
+      document.getElementById("new-task-form").classList.add("hidden");
+      markDirty("tasks");
+      renderBlock2Tasks();
+    });
+
+    document.querySelectorAll(".task-filter").forEach(b => b.addEventListener("click", () => {
+      APP.taskFilter = b.dataset.taskFilter;
+      renderBlock2Tasks();
     }));
-    renderMejoras();
+    document.querySelectorAll(".act-filter").forEach(b => b.addEventListener("click", () => {
+      APP.actFilter = b.dataset.filter;
+      renderAgent4();
+    }));
+    document.querySelectorAll(".cmp-filter").forEach(b => b.addEventListener("click", () => {
+      APP.cmpFilter = b.dataset.tier;
+      renderAgent1();
+    }));
+    document.querySelectorAll(".evt-filter").forEach(b => b.addEventListener("click", () => {
+      APP.evtFilter = b.dataset.impact;
+      renderAgent2();
+    }));
+    document.querySelectorAll(".mej-filter").forEach(b => b.addEventListener("click", () => {
+      APP.mejFilter = b.dataset.block;
+      renderAgent5();
+    }));
+
+    document.getElementById("cal-prev-btn").addEventListener("click", () => {
+      if (APP.calMonthIdx > 0) {
+        APP.calMonthIdx--;
+        APP.selectedIso = pickDefaultDayForMonth(APP.calendar.months[APP.calMonthIdx]);
+        renderCalendar();
+      }
+    });
+    document.getElementById("cal-next-btn").addEventListener("click", () => {
+      if (APP.calMonthIdx < APP.calendar.months.length - 1) {
+        APP.calMonthIdx++;
+        APP.selectedIso = pickDefaultDayForMonth(APP.calendar.months[APP.calMonthIdx]);
+        renderCalendar();
+      }
+    });
+    document.querySelectorAll(".cal-mode-btn").forEach(b => b.addEventListener("click", () => {
+      APP.calMode = b.dataset.calMode;
+      renderCalendar();
+    }));
+
+    // Sync Modal
+    const syncModal = document.getElementById("sync-modal");
+    const cfgTestMsg = document.getElementById("cfg-test-msg");
+
+    function openSyncModal() {
+      const cfg = window.GitHubSync.getConfig();
+      document.getElementById("cfg-owner").value = cfg.owner;
+      document.getElementById("cfg-repo").value = cfg.repo;
+      document.getElementById("cfg-branch").value = cfg.branch;
+      document.getElementById("cfg-token").value = cfg.token;
+      cfgTestMsg.classList.add("hidden");
+      syncModal.classList.remove("hidden");
+    }
+    function closeSyncModal() {
+      syncModal.classList.add("hidden");
+    }
+
+    document.getElementById("btn-open-sync-modal").addEventListener("click", openSyncModal);
+    document.getElementById("btn-close-sync-modal").addEventListener("click", closeSyncModal);
+    syncModal.addEventListener("click", (e) => { if (e.target === syncModal) closeSyncModal(); });
+
+    document.getElementById("btn-save-sync-cfg").addEventListener("click", () => {
+      window.GitHubSync.saveConfig({
+        owner: document.getElementById("cfg-owner").value,
+        repo: document.getElementById("cfg-repo").value,
+        branch: document.getElementById("cfg-branch").value,
+        token: document.getElementById("cfg-token").value
+      });
+      closeSyncModal();
+      updateSyncUI();
+      if (window.GitHubSync.hasToken() && APP.dirtyFiles.size === 0) {
+        loadAllData();
+      }
+    });
+
+    document.getElementById("btn-clear-token").addEventListener("click", () => {
+      window.GitHubSync.clearToken();
+      document.getElementById("cfg-token").value = "";
+      cfgTestMsg.textContent = "Token eliminado del navegador. Modo solo lectura activo.";
+      cfgTestMsg.className = "rounded-lg p-2.5 border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] text-xs";
+      updateSyncUI();
+    });
+
+    document.getElementById("btn-test-sync").addEventListener("click", async () => {
+      window.GitHubSync.saveConfig({
+        owner: document.getElementById("cfg-owner").value,
+        repo: document.getElementById("cfg-repo").value,
+        branch: document.getElementById("cfg-branch").value,
+        token: document.getElementById("cfg-token").value
+      });
+      cfgTestMsg.textContent = "Probando conexión con GitHub...";
+      cfgTestMsg.className = "rounded-lg p-2.5 border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] text-xs";
+      const res = await window.GitHubSync.testConnection();
+      cfgTestMsg.textContent = res.message;
+      cfgTestMsg.className = res.ok && res.canPush
+        ? "rounded-lg p-2.5 border border-[var(--success)] bg-[var(--background)] text-[var(--success)] text-xs font-medium"
+        : "rounded-lg p-2.5 border border-[var(--error)] bg-[var(--background)] text-[var(--error)] text-xs font-medium";
+      updateSyncUI();
+    });
+
+    // Boot
+    loadAllData();
   </script>
 </body>
 </html>

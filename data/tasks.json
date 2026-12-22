@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "last_updated_by": "agent",
+  "updated_at": "2026-12-22T16:04:00+01:00",
+  "tasks": [
+    {
+      "id": "OP-001",
+      "title": "Activar casilla «Agua caliente» en Servicios de Airbnb",
+      "category": "Ficha / Alerta crítica",
+      "priority": "Crítica",
+      "due": "Hoy",
+      "source_agent": "agent_5",
+      "details": "Verificado en vivo: Airbnb muestra el aviso literal de que el alojamiento no ofrece agua caliente. Actívala en Anuncio → Servicios → Básicos (MEJ-007).",
+      "status": "pending",
+      "last_updated_by": "agent",
+      "updated_at": "2026-12-22T16:04:00+01:00"
+    },
+    {
+      "id": "OP-002",
+      "title": "Preparar cobro aparte de la Tasa Turística Donostia (6,50 €/adulto/noche)",
+      "category": "Fiscal / Normativa",
+      "priority": "Crítica",
+      "due": "Antes 01/01/2027",
+      "source_agent": "agent_3",
+      "details": "Norma Foral 3/2026 en vigor el 01/01/2027 (tope 6 noches, autoliquidación trimestral). Añadir aviso claro en mensajería de reserva y guía de llegada; nunca absorberla en tarifa.",
+      "status": "pending",
+      "last_updated_by": "agent",
+      "updated_at": "2026-12-22T16:04:00+01:00"
+    },
+    {
+      "id": "OP-003",
+      "title": "Validar con asesoría Gipuzkoa: IVA 10 %, TicketBAI y comisión Airbnb 15,5 %",
+      "category": "Fiscal / Gestión",
+      "priority": "Alta",
+      "due": "Esta semana",
+      "source_agent": "agent_3",
+      "details": "Confirmar transferencia del +10 % IVA (RDL 29/2026 activo 01/12/2026), alta censal, TicketBAI, deducción IVA soportado e inversión del sujeto pasivo (Mod. 349).",
+      "status": "pending",
+      "last_updated_by": "agent",
+      "updated_at": "2026-12-22T16:04:00+01:00"
+    },
+    {
+      "id": "OP-004",
+      "title": "Corregir casilla de aparcamiento: quitar «garaje residencial (1 plaza)»",
+      "category": "Ficha / Veracidad",
+      "priority": "Alta",
+      "due": "Esta semana",
+      "source_agent": "agent_5",
+      "details": "Marcar únicamente «Aparcamiento gratuito en las instalaciones» (zona comunitaria sin plaza nominativa) y aclararlo en la guía de llegada (MEJ-008).",
+      "status": "pending",
+      "last_updated_by": "agent",
+      "updated_at": "2026-12-22T16:04:00+01:00"
+    },
+    {
+      "id": "OP-005",
+      "title": "Valorar ampliar ventana de check-in autónomo de 16:00–20:00 a 16:00–23:00",
+      "category": "Check-in / Mensajería",
+      "priority": "Media",
+      "due": "Próxima semana",
+      "source_agent": "agent_5",
+      "details": "Con cerradura inteligente puedes captar llegadas nocturnas en coche o vuelo tardío, manteniendo normas de silencio 22:00–08:00 (MEJ-009).",
+      "status": "pending",
+      "last_updated_by": "agent",
+      "updated_at": "2026-12-22T16:04:00+01:00"
+    },
+    {
+      "id": "OP-006",
+      "title": "Aclarar o desmarcar casilla «Desayuno incluido» (pack de bienvenida)",
+      "category": "Ficha / Mensajería",
+      "priority": "Media",
+      "due": "Próxima semana",
+      "source_agent": "agent_5",
+      "details": "Evitar que huéspedes de varias noches esperen servicio diario de desayuno; presentarlo como pack de bienvenida de cortesía (MEJ-010).",
+      "status": "pending",
+      "last_updated_by": "agent",
+      "updated_at": "2026-12-22T16:04:00+01:00"
+    }
+  ]
+}
