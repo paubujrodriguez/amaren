@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "last_updated_by": "agent",
-  "updated_at": "2026-12-22T16:04:00+01:00",
+  "last_updated_by": "web",
+  "updated_at": "2026-12-22T18:56:36.763Z",
   "tasks": [
     {
       "id": "OP-001",
@@ -11,9 +11,9 @@
       "due": "Hoy",
       "source_agent": "agent_5",
       "details": "Verificado en vivo: Airbnb muestra el aviso literal de que el alojamiento no ofrece agua caliente. Actívala en Anuncio → Servicios → Básicos (MEJ-007).",
-      "status": "pending",
-      "last_updated_by": "agent",
-      "updated_at": "2026-12-22T16:04:00+01:00"
+      "status": "done",
+      "last_updated_by": "web",
+      "updated_at": "2026-12-22T18:56:36.762Z"
     },
     {
       "id": "OP-002",
