@@ -202,14 +202,14 @@
       <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-[var(--foreground)]">Calendario Visual de Precios Finales (Tu Método de Reglas Airbnb)</h2>
+            <h2 class="text-base font-bold text-[var(--foreground)]">Calendario Visual de Precios Finales (Tus Reglas % de Airbnb)</h2>
             <p class="text-xs text-[var(--muted-foreground)]">
-              Cada casilla muestra el <strong>precio noche recomendado final</strong> (L–J / V–S en tu tarifa Airbnb) y el <strong>Conjunto de Reglas + estancia mínima</strong> a aplicar. Toca cualquier día para ver el paso a paso.
+              Cada casilla muestra el <strong>precio noche final recomendado</strong>, tu <strong>regla por porcentaje (+5 %, +25 %, +50 %, -10 %…) + mín. noches</strong> y el <strong>evento del día</strong>. Si lo que tienes en Airbnb <strong>no cuadra</strong>, sale en <strong class="text-[var(--error)]">alerta roja automática</strong>.
             </p>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0" id="cal-mode-filters">
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0" id="cal-mode-filters">
             <button type="button" data-cal-mode="all" class="cal-mode-btn px-2.5 py-1 rounded-md text-xs font-medium border">Todos los días</button>
-            <button type="button" data-cal-mode="changes" class="cal-mode-btn px-2.5 py-1 rounded-md text-xs font-medium border">Solo cambios</button>
+            <button type="button" data-cal-mode="changes" id="cal-mode-alerts-btn" class="cal-mode-btn px-2.5 py-1 rounded-md text-xs font-medium border">Alertas rojas (no cuadra)</button>
           </div>
         </div>
 
@@ -217,7 +217,7 @@
         <div id="cal-legend" class="flex flex-wrap gap-1.5 pt-1 text-xs"></div>
       </div>
 
-      <!-- Month Navigator -->
+      <!-- Month Navigator & Grid -->
       <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3 sm:p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
@@ -247,9 +247,20 @@
 
         <!-- Micro legend -->
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[11px] text-[var(--muted-foreground)]">
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border-2 border-[var(--warning)]"></span> Borde destacado = <strong>Cambiar regla en Airbnb</strong></span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[var(--error)]"></span> Punto rojo = Evento impacto 4–5/5</span>
-          <span class="inline-flex items-center gap-1.5"><span class="font-bold text-[var(--error)]">⚠</span> Aviso promo/techo</span>
+          <span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-sm border-2 border-[var(--error)] text-[9px] font-bold text-[var(--error)]">!</span> <strong>Alerta roja</strong> = No cuadra con Airbnb (cambiar)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border-2 border-[var(--warning)]"></span> Borde ámbar = Verificar en 78 fechas</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-[var(--border)]"></span> Sin alerta = Cuadra con tu Airbnb</span>
+        </div>
+
+        <!-- Quick Access Events Strip for Current Month -->
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[var(--foreground)]">Eventos de este mes (acceso rápido · toca para ir al día)</span>
+            <button type="button" id="cal-jump-events-btn" class="text-xs font-semibold text-[var(--link)] hover:underline">
+              Ver Radar Demanda completo →
+            </button>
+          </div>
+          <div id="cal-month-events" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
 
@@ -263,7 +274,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-bold text-[var(--foreground)]">Chuleta rápida para Airbnb (bloques de este mes)</h3>
-              <p class="text-xs text-[var(--muted-foreground)]">Selecciona estos rangos consecutivos en tu calendario de Airbnb. Toca un bloque para verlo arriba.</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Comparativa automática: lo que tienes vs lo que debes poner. Toca un bloque para verlo en el calendario.</p>
             </div>
           </div>
           <div id="cal-month-blocks" class="space-y-2"></div>
@@ -612,183 +623,217 @@
       }
     ];
 
-    /* === CALENDAR RULE DEFINITIONS (YOUR AIRBNB METHOD) === */
+    /* === CALENDAR RULE DEFINITIONS (YOUR AIRBNB % METHOD) === */
     const RULE_DEFS = {
-      R6:   { code: "R6",   name: "Regla 6 (-10 %)",  pct: "-10 %", mult: 0.90, defaultMin: 2, color: "var(--chart-2)", lj: "225,00 €", vs: "247,50 €" },
-      BASE: { code: "Base", name: "Tarifa Base (0 %)", pct: "0 %",   mult: 1.00, defaultMin: 2, color: "var(--chart-3)", lj: "250,00 €", vs: "275,00 €" },
-      R5:   { code: "R5",   name: "Regla 5 (+5 %)",   pct: "+5 %",  mult: 1.05, defaultMin: 4, color: "var(--chart-1)", lj: "262,50 €", vs: "288,75 €" },
-      R4:   { code: "R4",   name: "Regla 4 (+25 %)",  pct: "+25 %", mult: 1.25, defaultMin: 4, color: "var(--chart-4)", lj: "312,50 €", vs: "343,75 €" },
-      R2:   { code: "R2",   name: "Regla 2 (+50 %)",  pct: "+50 %", mult: 1.50, defaultMin: 4, color: "var(--chart-5)", lj: "375,00 €", vs: "412,50 €" },
-      R3:   { code: "R3",   name: "Regla 3 (+60 %)",  pct: "+60 %", mult: 1.60, defaultMin: 2, color: "var(--chart-6)", lj: "400,00 €", vs: "440,00 €" },
-      R1:   { code: "R1",   name: "Regla 1 (+75 %)",  pct: "+75 %", mult: 1.75, defaultMin: 5, color: "var(--error)",   lj: "437,50 €", vs: "481,25 €" }
+      R6:   { short: "-10%", name: "Regla -10 % (R6)",  pct: "-10 %", mult: 0.90, defaultMin: 2, color: "var(--chart-2)", lj: "225,00 €", vs: "247,50 €" },
+      BASE: { short: "0%",   name: "Base 0 %",          pct: "0 %",   mult: 1.00, defaultMin: 2, color: "var(--chart-3)", lj: "250,00 €", vs: "275,00 €" },
+      R5:   { short: "+5%",  name: "Regla +5 % (R5)",   pct: "+5 %",  mult: 1.05, defaultMin: 4, color: "var(--chart-1)", lj: "262,50 €", vs: "288,75 €" },
+      R4:   { short: "+25%", name: "Regla +25 % (R4)",  pct: "+25 %", mult: 1.25, defaultMin: 4, color: "var(--chart-4)", lj: "312,50 €", vs: "343,75 €" },
+      R2:   { short: "+50%", name: "Regla +50 % (R2)",  pct: "+50 %", mult: 1.50, defaultMin: 4, color: "var(--chart-5)", lj: "375,00 €", vs: "412,50 €" },
+      R3:   { short: "+60%", name: "Regla +60 % (R3)",  pct: "+60 %", mult: 1.60, defaultMin: 2, color: "var(--chart-6)", lj: "400,00 €", vs: "440,00 €" },
+      R1:   { short: "+75%", name: "Regla +75 % (R1)",  pct: "+75 %", mult: 1.75, defaultMin: 5, color: "var(--error)",   lj: "437,50 €", vs: "481,25 €" }
     };
 
-    /* Ordered recommendation blocks (covers daily Q1 window + 2027 peak milestones) */
+    /* Ordered blocks: compares YOUR current Airbnb rule/min/promo vs RECOMMENDED automatically */
     const CAL_BLOCKS = [
       {
-        start: "2026-12-22", end: "2026-12-22", rule: "R4", minNights: 4, status: "keep", actId: null, warn: null,
-        currentRule: "Regla 4 (+25 %, mín. 4n)",
+        start: "2026-12-22", end: "2026-12-22",
+        curRule: "R4", curMin: 4, curLabel: "+25% (mín. 4n)", promoOverlap: false,
+        rule: "R4", minNights: 4, actId: null, warn: null,
         instruction: "Fecha de hoy (cierre en curso). Empieza los cambios a partir de mañana 23 dic.",
         event: "Navidad / Pre-Olentzero (4/5)", impact: 4,
         compset: "Barrio 75 %+ ocupado", tax: "IVA 10 % activo (sin tasa turística hasta 01/01/2027)"
       },
       {
-        start: "2026-12-23", end: "2027-01-02", rule: "R5", minNights: 2, status: "change", actId: "ACT-001", warn: "Si sigue libre el 26/12, pasar a Base (0 %, 2n)",
-        currentRule: "Regla 4 (+25 %, mín. 4n)",
-        instruction: "En Airbnb: selecciona del 23 dic al 2 ene → aplica Regla 5 (+5 %) y baja la estancia mínima a 2 noches (si sigue libre el 26/12, pasa a Base 0 %, 2n).",
+        start: "2026-12-23", end: "2027-01-02",
+        curRule: "R4", curMin: 4, curLabel: "+25% (mín. 4n)", promoOverlap: false,
+        rule: "R5", minNights: 2, actId: "ACT-001", warn: "Si sigue libre el 26/12, pasar a Base 0% (2n)",
+        instruction: "En Airbnb: selecciona del 23 dic al 2 ene → cambia de +25% (4n) a +5% y baja estancia mínima a 2 noches (si sigue libre el 26/12, pasa a Base 0% · 2n).",
         event: "Navidad, Fin de Año y Real Sociedad–Osasuna (02/01) (5/5)", impact: 5,
         compset: "100 % lleno (8/8) en el barrio · Eres el único libre en Tier 1", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte desde 01/01/2027"
       },
       {
-        start: "2027-01-03", end: "2027-01-18", rule: "R6", minNights: 2, status: "change", actId: "ACT-002", warn: null,
-        currentRule: "Regla 5 / +25 % Reyes (3–9 ene, mín. 4n) y Base (10–18 ene)",
-        instruction: "En Airbnb: selecciona del 3 al 18 ene → aplica Regla 6 (-10 %, mín. 2 noches) para acercarte a la Mediana Tier 1 ajustada (219 €/n).",
-        event: "Reyes (5–6 ene, 3/5) y pos-Reyes / Bach Inspirazio (11–14 ene)", impact: 3,
-        compset: "Mediana T1 ajust.: 219,04 €/n (rango 183–236 €) · Occ. zona: 12,5 % / 0 %", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte (suelo 225 € protegido)"
+        start: "2027-01-03", end: "2027-01-09",
+        curRule: "R5", curMin: 4, curLabel: "+5% / +25% Reyes (mín. 4n)", promoOverlap: false,
+        rule: "R6", minNights: 2, actId: "ACT-002", warn: null,
+        instruction: "En Airbnb: selecciona del 3 al 18 ene → cambia a -10% (mín. 2 noches) para acercarte a la Mediana Tier 1 ajustada (219 €/n).",
+        event: "Cabalgata y Día de Reyes (5–6 ene, 3/5)", impact: 3,
+        compset: "Mediana T1 ajust.: 219,04 €/n (rango 183–236 €) · Occ. zona: 12,5 % (1/8)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte (suelo 225 € protegido)"
       },
       {
-        start: "2027-01-19", end: "2027-01-21", rule: "R5", minNights: 2, status: "change", actId: "ACT-003", warn: null,
-        currentRule: "Base (0 %, mín. 2n)",
-        instruction: "En Airbnb: selecciona del 19 al 21 ene (Tamborrada) → aplica Regla 5 (+5 %, mín. 2 noches; subir a 3n si la zona supera el 50 %).",
+        start: "2027-01-10", end: "2027-01-18",
+        curRule: "BASE", curMin: 2, curLabel: "0% Base (mín. 2n)", promoOverlap: false,
+        rule: "R6", minNights: 2, actId: "ACT-002", warn: null,
+        instruction: "En Airbnb: incluye del 10 al 18 ene en el mismo bloque -10% (mín. 2 noches); barrio al 0 % de ocupación.",
+        event: "Pos-Reyes / Euskadiko Orkestra «Bach Inspirazio» (11–14 ene)", impact: 2,
+        compset: "Ref. T1 ajust.: ~219–226 €/n · Occ. zona: 0 % (0/8)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte (suelo 225 € protegido)"
+      },
+      {
+        start: "2027-01-19", end: "2027-01-21",
+        curRule: "BASE", curMin: 2, curLabel: "0% Base (mín. 2n)", promoOverlap: false,
+        rule: "R5", minNights: 2, actId: "ACT-003", warn: null,
+        instruction: "En Airbnb: selecciona del 19 al 21 ene (Tamborrada) → sube de Base 0% a +5% (mín. 2 noches; subir a 3n si la zona supera el 50 %).",
         event: "TAMBORRADA — Día de San Sebastián (mié 20 ene) (5/5)", impact: 5,
         compset: "Mediana T1 ajust.: 225,89 €/n (rango 172–262 €) · Occ. zona: 0 % (2 bloq. 4n)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
       },
       {
-        start: "2027-01-22", end: "2027-02-28", rule: "R6", minNights: 2, status: "change", actId: "ACT-004", warn: null,
-        currentRule: "Base (0 %, mín. 2n)",
-        instruction: "En Airbnb: selecciona del 22 ene al 28 feb → aplica Regla 6 (-10 %, mín. 2 noches) para activar reservas en temporada valle (+44 % por encima hoy).",
+        start: "2027-01-22", end: "2027-02-28",
+        curRule: "BASE", curMin: 2, curLabel: "0% Base (mín. 2n)", promoOverlap: false,
+        rule: "R6", minNights: 2, actId: "ACT-004", warn: null,
+        instruction: "En Airbnb: selecciona del 22 ene al 28 feb → cambia de Base 0% a -10% (mín. 2 noches) para activar reservas en temporada valle (+44 % por encima hoy).",
         event: "Languages Lanean (28–29 ene), Carnavales (4–9 feb), Vac. Francia A/B/C y RS–Elche (28 feb) (3/5)", impact: 3,
         compset: "Mediana T1 ajust.: 222,32 €/n (rango 191–266 €) · Occ. zona: 12,5 % (1/8)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte (suelo 225 €)"
       },
       {
-        start: "2027-03-01", end: "2027-03-18", rule: "R6", minNights: 2, status: "keep", actId: null, warn: null,
-        currentRule: "Regla 6 (-10 %, mín. 2n)",
-        instruction: "Mantener sin cambios: Regla 6 (-10 %, mín. 2 noches) ya encaja con el barrio al 0 % de ocupación.",
+        start: "2027-03-01", end: "2027-03-18",
+        curRule: "R6", curMin: 2, curLabel: "-10% (mín. 2n)", promoOverlap: false,
+        rule: "R6", minNights: 2, actId: null, warn: null,
+        instruction: "Cuadra con tu Airbnb: mantén -10% (mín. 2 noches); barrio al 0 % de ocupación.",
         event: "Congreso Bici (4–7 mar), Simposium (10–11), dFERIA (13–18) y Diálogos Cocina (15–16) (4/5)", impact: 4,
         compset: "Mediana T1 ajust.: 215,69 €/n (rango 188–260 €) · Occ. zona: 0 % (0/8)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
       },
       {
-        start: "2027-03-19", end: "2027-03-22", rule: "R4", minNights: 3, status: "change", actId: "ACT-005", warn: "Subir estancia mínima de 2n a 3n",
-        currentRule: "Tarifa intermedia (~+25 %, mín. 2n)",
-        instruction: "En Airbnb: selecciona del 19 al 22 mar → fija Regla 4 (+25 %) y sube la estancia mínima a 3 noches para evitar bloqueos cortos en el puente.",
+        start: "2027-03-19", end: "2027-03-22",
+        curRule: "R4", curMin: 2, curLabel: "+25% (mín. 2n)", promoOverlap: false,
+        rule: "R4", minNights: 3, actId: "ACT-005", warn: "Estancia mínima no cuadra: tienes 2n → subir a 3n",
+        instruction: "En Airbnb: mantén +25% del 19 al 22 mar pero sube la estancia mínima de 2 a 3 noches para evitar bloqueos cortos en el puente.",
         event: "Puente San José + SIGN Miramar + Derbi Vasco RS–Alavés (21/03) (4/5)", impact: 4,
         compset: "Mediana T1 ajust.: 239,72 €/n (techo T1: 360,64 €) · Occ. zona: 12,5 %", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
       },
       {
-        start: "2027-03-23", end: "2027-03-29", rule: "R4", minNights: 4, status: "change", actId: "ACT-006", warn: "DESACTIVAR descuento semanal (-138 €)",
-        currentRule: "Promo semanal activa solapada (2.214 €/6n vs 2.628 €)",
-        instruction: "URGENTE en Airbnb: selecciona del 23 al 29 mar → confirma Regla 4 (+25 %, mín. 4 noches) y DESACTIVA el descuento semanal en este pico.",
+        start: "2027-03-23", end: "2027-03-29",
+        curRule: "R4", curMin: 4, curLabel: "+25% + Promo semanal activa (-138 €)", promoOverlap: true,
+        rule: "R4", minNights: 4, actId: "ACT-006", warn: "DESCUENTO SEMANAL SOLAPADO (-138 €) → Desactivar promo",
+        instruction: "URGENTE en Airbnb: del 23 al 29 mar confirma +25% (mín. 4 noches) y DESACTIVA el descuento semanal solapado en Semana Santa.",
         event: "SEMANA SANTA 2027 (Jue 25, Vie 26, Dom 28, Lun Pascua 29) (5/5)", impact: 5,
         compset: "50 % lleno (4/8) · T1 disp. ajust.: 314,16 €/n (CMP-01 a 382 €/n)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte (tope 6n)"
       },
       {
-        start: "2027-03-30", end: "2027-03-31", rule: "BASE", minNights: 2, status: "keep", actId: null, warn: null,
-        currentRule: "Base (0 %, mín. 2n)",
-        instruction: "Mantener Base (0 %, mín. 2 noches) tras Semana Santa; vigilar pickup de vacaciones de primavera en Francia.",
+        start: "2027-03-30", end: "2027-03-31",
+        curRule: "BASE", curMin: 2, curLabel: "0% Base (mín. 2n)", promoOverlap: false,
+        rule: "BASE", minNights: 2, actId: null, warn: null,
+        instruction: "Cuadra con tu Airbnb: mantén Base 0% (mín. 2 noches) tras Semana Santa; vigilar pickup de vacaciones de primavera en Francia.",
         event: "Pos-Semana Santa (2/5)", impact: 2,
         compset: "Compset libre tras Semana Santa (0 %)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
       },
       {
-        start: "2027-04-30", end: "2027-05-03", rule: "R4", minNights: 3, status: "check", actId: null, warn: "Verificar inclusión en Regla 4 (78 fechas)",
-        currentRule: "Verificar 78 fechas seleccionadas",
-        instruction: "En Airbnb: comprueba que el bloque 30 abr – 3 may tiene asignada Regla 4 (+25 %, mín. 3 noches) por el doble catalizador Fito + Derbi.",
+        start: "2027-04-30", end: "2027-05-03",
+        curRule: "CHECK", curMin: 4, curLabel: "Verificar si está en +25% (78 fechas)", promoOverlap: false,
+        rule: "R4", minNights: 3, actId: null, warn: "Verificar en Airbnb que tiene +25% (mín. 3n)",
+        instruction: "En Airbnb: comprueba que el bloque 30 abr – 3 may tiene asignado +25% (mín. 3 noches) por el doble catalizador Fito + Derbi.",
         event: "Fito & Fitipaldis Kursaal (30/04) + Puente Mayo + Derbi RS–Athletic (02/05) (4/5)", impact: 4,
         compset: "Ventana >90 días (monitorización detallada a 90d)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
       },
       {
-        start: "2027-07-01", end: "2027-07-31", rule: "R2", minNights: 4, status: "keep", actId: null, warn: "Bloquear descuentos estancia larga en Donosti Cup / Jazzaldia",
-        currentRule: "Regla 2 (+50 %, mín. 4n)",
-        instruction: "Mantener Regla 2 (+50 %, mín. 4 noches) todo julio. A 90 días vista, valorar subir Jazzaldia (21–25 jul) a Regla 3 (+60 %).",
+        start: "2027-07-01", end: "2027-07-31",
+        curRule: "R2", curMin: 4, curLabel: "+50% (mín. 4n)", promoOverlap: false,
+        rule: "R2", minNights: 4, actId: null, warn: "Bloquear descuentos estancia larga en Donosti Cup / Jazzaldia",
+        instruction: "Cuadra con tu Airbnb: mantén +50% (mín. 4 noches) todo julio. A 90 días vista, valorar subir Jazzaldia (21–25 jul) a +60%.",
         event: "35ª Donosti Cup (5–11 jul, 4/5) y 62º Jazzaldia Kursaal (21–25 jul, 5/5)", impact: 5,
         compset: "Ventana >90 días", tax: "IVA 10 % + Tasa 6,50 € (posible recargo verano +50 % → 9,75 €)"
       },
       {
-        start: "2027-08-01", end: "2027-08-31", rule: "R1", minNights: 5, status: "keep", actId: null, warn: "V-S (481,25 €) supera techo 440 € · vigilar pickup Q1",
-        currentRule: "Regla 1 (+75 %, mín. 5n)",
-        instruction: "Mantener Regla 1 (+75 %, mín. 5 noches) hoy, asegurando 0 % de descuentos semanales y vigilando pickup en Q1 por techo 440 €.",
+        start: "2027-08-01", end: "2027-08-31",
+        curRule: "R1", curMin: 5, curLabel: "+75% (mín. 5n)", promoOverlap: false,
+        rule: "R1", minNights: 5, actId: null, warn: "V-S (481,25 €) supera techo 440 € · vigilar pickup Q1",
+        instruction: "Cuadra con tu Airbnb hoy: mantén +75% (mín. 5 noches), asegurando 0 % de descuentos semanales y vigilando pickup en Q1 por techo 440 €.",
         event: "SEMANA GRANDE / Aste Nagusia Donostia (14–21 ago) (5/5)", impact: 5,
         compset: "Ventana >90 días", tax: "IVA 10 % + Tasa 6,50 € (posible recargo verano +50 % → 9,75 €)"
       },
       {
-        start: "2027-09-04", end: "2027-09-05", rule: "R4", minNights: 2, status: "check", actId: null, warn: "Verificar inclusión en 78 fechas",
-        currentRule: "Verificar 78 fechas seleccionadas",
-        instruction: "Comprobar inclusión del fin de semana de Regatas (4–5 sep) en Regla 4 (+25 %).",
+        start: "2027-09-04", end: "2027-09-05",
+        curRule: "CHECK", curMin: 4, curLabel: "Verificar si está en +25% (78 fechas)", promoOverlap: false,
+        rule: "R4", minNights: 2, actId: null, warn: "Verificar inclusión en +25% (78 fechas)",
+        instruction: "Comprobar inclusión del fin de semana de Regatas (4–5 sep) en +25%.",
         event: "Euskal Jaiak y 1ª jornada Regatas Bandera de la Concha (4/5)", impact: 4,
         compset: "Ventana >90 días", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
       },
       {
-        start: "2027-09-11", end: "2027-09-12", rule: "R4", minNights: 2, status: "check", actId: null, warn: "Verificar inclusión en 78 fechas",
-        currentRule: "Verificar 78 fechas seleccionadas",
-        instruction: "Comprobar inclusión del fin de semana final de Regatas (11–12 sep) en Regla 4 (+25 %).",
+        start: "2027-09-11", end: "2027-09-12",
+        curRule: "CHECK", curMin: 4, curLabel: "Verificar si está en +25% (78 fechas)", promoOverlap: false,
+        rule: "R4", minNights: 2, actId: null, warn: "Verificar inclusión en +25% (78 fechas)",
+        instruction: "Comprobar inclusión del fin de semana final de Regatas (11–12 sep) en +25%.",
         event: "Euskal Jaiak y final Regatas Bandera de la Concha (4/5)", impact: 4,
         compset: "Ventana >90 días", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
       },
       {
-        start: "2027-09-17", end: "2027-09-25", rule: "R2", minNights: 4, status: "change", actId: "ACT-007", warn: null,
-        currentRule: "Sin regla dedicada / verificar 78 fechas",
-        instruction: "En Airbnb: selecciona del 17 al 25 sep → aplica Regla 2 (+50 %, mín. 4 noches) para blindar el 75º aniversario de Zinemaldia.",
+        start: "2027-09-17", end: "2027-09-25",
+        curRule: "BASE", curMin: 2, curLabel: "Sin regla dedicada (0% / +25%)", promoOverlap: false,
+        rule: "R2", minNights: 4, actId: "ACT-007", warn: null,
+        instruction: "En Airbnb: selecciona del 17 al 25 sep → aplica +50% (mín. 4 noches) para blindar el 75º aniversario de Zinemaldia.",
         event: "75º ZINEMALDIA — Festival de San Sebastián (Foro Industria 21–23 sep) (5/5)", impact: 5,
         compset: "Ventana >90 días (blindaje anticipado)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte (tope 6n)"
       },
       {
-        start: "2027-10-03", end: "2027-10-12", rule: "R2", minNights: 4, status: "change", actId: "ACT-008", warn: null,
-        currentRule: "Sin regla dedicada",
-        instruction: "En Airbnb: selecciona del 3 al 12 oct → aplica Regla 2 (+50 %, mín. 4 noches; del 8 al 12 oct opcional Regla 4 o Regla 2).",
+        start: "2027-10-03", end: "2027-10-12",
+        curRule: "BASE", curMin: 2, curLabel: "Sin regla dedicada (0%)", promoOverlap: false,
+        rule: "R2", minNights: 4, actId: "ACT-008", warn: null,
+        instruction: "En Airbnb: selecciona del 3 al 12 oct → aplica +50% (mín. 4 noches; del 8 al 12 oct opcional +25% o +50%).",
         event: "GASTRONOMIKA (4–6 oct) + Nuevo Festivo Euskadi (7 oct) + Macropuente Pilar (12 oct) (5/5)", impact: 5,
         compset: "Ventana >90 días (oportunidad extraordinaria 2027)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte (tope 6n)"
       },
       {
-        start: "2027-11-11", end: "2027-11-15", rule: "R3", minNights: 3, status: "change", actId: "ACT-009", warn: "Subir estancia mínima de 2n a 3n",
-        currentRule: "Regla 3 (+60 %, mín. 2n)",
-        instruction: "En Airbnb: mantén Regla 3 (+60 %) del 11 al 15 nov pero sube la estancia mínima de 2 a 3 noches para evitar bloqueos de 1–2 noches.",
+        start: "2027-11-11", end: "2027-11-15",
+        curRule: "R3", curMin: 2, curLabel: "+60% (mín. 2n)", promoOverlap: false,
+        rule: "R3", minNights: 3, actId: "ACT-009", warn: "Estancia mínima no cuadra: tienes 2n → subir a 3n",
+        instruction: "En Airbnb: mantén +60% del 11 al 15 nov pero sube la estancia mínima de 2 a 3 noches para evitar bloqueos cortos.",
         event: "62ª BEHOBIA–SAN SEBASTIÁN (carrera dom 14 nov, 28.000 corredores) (5/5)", impact: 5,
         compset: "Ventana >90 días (blindaje anticipado)", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
       }
     ];
 
-    /* Special day-level event highlights for exact tooltips inside broader blocks */
+    /* Special day-level event highlights (short = shown directly inside calendar cell!) */
     const DAY_EVENTS = {
-      "2026-12-24": { label: "Nochebuena / Olentzero", impact: 4 },
-      "2026-12-25": { label: "Navidad", impact: 4 },
-      "2026-12-31": { label: "Nochevieja (5/5)", impact: 5 },
-      "2027-01-01": { label: "Año Nuevo · Inicio Tasa Donostia", impact: 5 },
-      "2027-01-02": { label: "Real Sociedad vs Osasuna (Anoeta)", impact: 5 },
-      "2027-01-05": { label: "Cabalgata de Reyes", impact: 3 },
-      "2027-01-06": { label: "Día de Reyes", impact: 3 },
-      "2027-01-19": { label: "Víspera Tamborrada (Izada)", impact: 5 },
-      "2027-01-20": { label: "TAMBORRADA (Día San Sebastián)", impact: 5 },
-      "2027-01-28": { label: "Languages Lanean + La La Love You", impact: 3 },
-      "2027-01-30": { label: "Caldereros Donostia", impact: 3 },
-      "2027-02-03": { label: "Ópera Lucia di Lammermoor Kursaal", impact: 2 },
-      "2027-02-04": { label: "Inicio Carnavales Donostia", impact: 3 },
-      "2027-02-06": { label: "Carnavales + Vac. Francia Zona C", impact: 3 },
-      "2027-02-13": { label: "Vac. Francia Zonas A+C + San Valentín", impact: 3 },
-      "2027-02-20": { label: "Solape Vac. Francia A+B+C", impact: 3 },
-      "2027-02-28": { label: "Real Sociedad vs Elche CF (Anoeta)", impact: 3 },
-      "2027-03-04": { label: "23º Congreso Ibérico Bicicleta", impact: 3 },
-      "2027-03-10": { label: "Simposium Funerario (10–11 mar)", impact: 3 },
-      "2027-03-13": { label: "Inicio XXXIII dFERIA (13–18 mar)", impact: 3 },
-      "2027-03-15": { label: "dFERIA + Diálogos Cocina + EO Kursaal", impact: 4 },
-      "2027-03-16": { label: "dFERIA + Diálogos Cocina + EO Kursaal", impact: 4 },
-      "2027-03-19": { label: "Puente San José + SIGN Miramar", impact: 4 },
-      "2027-03-21": { label: "Derbi Vasco Real Sociedad–Alavés", impact: 4 },
-      "2027-03-25": { label: "Jueves Santo (5/5)", impact: 5 },
-      "2027-03-26": { label: "Viernes Santo (5/5)", impact: 5 },
-      "2027-03-28": { label: "Domingo de Resurrección (5/5)", impact: 5 },
-      "2027-03-29": { label: "Lunes de Pascua Euskadi/Cat./Francia", impact: 5 },
-      "2027-04-30": { label: "Fito & Fitipaldis Kursaal", impact: 4 },
-      "2027-05-01": { label: "Puente de Mayo (Día del Trabajo)", impact: 4 },
-      "2027-05-02": { label: "DERBI VASCO RS vs Athletic (Anoeta)", impact: 4 },
-      "2027-07-05": { label: "Inicio 35ª Donosti Cup (5–11 jul)", impact: 4 },
-      "2027-07-21": { label: "Inicio 62º Jazzaldia (21–25 jul)", impact: 5 },
-      "2027-08-14": { label: "Inicio Semana Grande (14–21 ago)", impact: 5 },
-      "2027-09-05": { label: "Regatas de la Concha (1ª jornada)", impact: 4 },
-      "2027-09-12": { label: "Regatas de la Concha (Final)", impact: 4 },
-      "2027-09-17": { label: "Inicio 75º Zinemaldia (est.)", impact: 5 },
-      "2027-10-04": { label: "Inicio San Sebastián Gastronomika", impact: 5 },
-      "2027-10-07": { label: "Nuevo Festivo Euskadi (jue 7 oct)", impact: 5 },
-      "2027-10-12": { label: "Festivo Hispanidad / Pilar", impact: 5 },
-      "2027-11-14": { label: "62ª Behobia–San Sebastián (Carrera)", impact: 5 }
+      "2026-12-24": { short: "Olentzero",    label: "Nochebuena / Olentzero", impact: 4 },
+      "2026-12-25": { short: "Navidad",      label: "Navidad", impact: 4 },
+      "2026-12-26": { short: "MERKA-PIN",    label: "MERKA-PIN Kursaal (26–30 dic)", impact: 4 },
+      "2026-12-31": { short: "Nochevieja",   label: "Nochevieja (5/5)", impact: 5 },
+      "2027-01-01": { short: "Año Nuevo",    label: "Año Nuevo · Inicio Tasa Donostia", impact: 5 },
+      "2027-01-02": { short: "RS-Osasuna",   label: "Real Sociedad vs Osasuna (Anoeta)", impact: 5 },
+      "2027-01-05": { short: "Cabalgata",    label: "Cabalgata de Reyes", impact: 3 },
+      "2027-01-06": { short: "Reyes",        label: "Día de Reyes", impact: 3 },
+      "2027-01-19": { short: "Izada",        label: "Víspera Tamborrada (Izada)", impact: 5 },
+      "2027-01-20": { short: "Tamborrada",   label: "TAMBORRADA (Día San Sebastián)", impact: 5 },
+      "2027-01-21": { short: "Tamborrada",   label: "Pos-Tamborrada", impact: 4 },
+      "2027-01-28": { short: "Kursaal",      label: "Languages Lanean + La La Love You", impact: 3 },
+      "2027-01-30": { short: "Caldereros",   label: "Caldereros Donostia", impact: 3 },
+      "2027-02-03": { short: "Ópera",        label: "Ópera Lucia di Lammermoor Kursaal", impact: 2 },
+      "2027-02-04": { short: "Carnaval",     label: "Inicio Carnavales Donostia (4–9 feb)", impact: 3 },
+      "2027-02-06": { short: "Carnav.+FR",   label: "Carnavales + Vac. Francia Zona C", impact: 3 },
+      "2027-02-10": { short: "Congresos",    label: "Congresos AMW + SERME Kursaal", impact: 3 },
+      "2027-02-13": { short: "Francia A+C",  label: "Vac. Francia Zonas A+C + San Valentín", impact: 3 },
+      "2027-02-20": { short: "Francia ABC",  label: "Solape Vac. Francia A+B+C", impact: 3 },
+      "2027-02-28": { short: "RS-Elche",     label: "Real Sociedad vs Elche CF (Anoeta)", impact: 3 },
+      "2027-03-04": { short: "Congr. Bici",  label: "23º Congreso Ibérico Bicicleta (4–7 mar)", impact: 3 },
+      "2027-03-10": { short: "Simposium",    label: "Simposium Funerario (10–11 mar)", impact: 3 },
+      "2027-03-13": { short: "dFERIA",       label: "Inicio XXXIII dFERIA (13–18 mar)", impact: 3 },
+      "2027-03-15": { short: "Cocina+EO",    label: "dFERIA + Diálogos Cocina + EO Kursaal", impact: 4 },
+      "2027-03-16": { short: "Cocina+EO",    label: "dFERIA + Diálogos Cocina + EO Kursaal", impact: 4 },
+      "2027-03-19": { short: "San José",     label: "Puente San José + SIGN Miramar", impact: 4 },
+      "2027-03-21": { short: "Derbi RS",     label: "Derbi Vasco Real Sociedad–Alavés", impact: 4 },
+      "2027-03-23": { short: "Sem. Santa",   label: "Inicio Semana Santa 2027", impact: 5 },
+      "2027-03-25": { short: "Jue. Santo",   label: "Jueves Santo (5/5)", impact: 5 },
+      "2027-03-26": { short: "Vie. Santo",   label: "Viernes Santo (5/5)", impact: 5 },
+      "2027-03-28": { short: "Pascua",       label: "Domingo de Resurrección (5/5)", impact: 5 },
+      "2027-03-29": { short: "Lun. Pascua",  label: "Lunes de Pascua Euskadi/Cat./Francia", impact: 5 },
+      "2027-04-30": { short: "Fito Kursaal", label: "Fito & Fitipaldis Kursaal", impact: 4 },
+      "2027-05-01": { short: "Puente Mayo",  label: "Puente de Mayo (Día del Trabajo)", impact: 4 },
+      "2027-05-02": { short: "Derbi Ath.",   label: "DERBI VASCO RS vs Athletic (Anoeta)", impact: 4 },
+      "2027-07-05": { short: "Donosti Cup",  label: "Inicio 35ª Donosti Cup (5–11 jul)", impact: 4 },
+      "2027-07-21": { short: "Jazzaldia",    label: "Inicio 62º Jazzaldia (21–25 jul)", impact: 5 },
+      "2027-07-22": { short: "Jazzaldia",    label: "Jazzaldia · Marsalis/Reeves", impact: 5 },
+      "2027-07-24": { short: "Jazzaldia",    label: "Jazzaldia · Herbie Hancock", impact: 5 },
+      "2027-08-14": { short: "Sem. Grande",  label: "Inicio Semana Grande (14–21 ago)", impact: 5 },
+      "2027-08-15": { short: "Aste Nag.",    label: "Semana Grande · Virgen de Agosto", impact: 5 },
+      "2027-09-05": { short: "Regatas 1ª",   label: "Regatas de la Concha (1ª jornada)", impact: 4 },
+      "2027-09-12": { short: "Regatas Fin",  label: "Regatas de la Concha (Final)", impact: 4 },
+      "2027-09-17": { short: "Zinemaldia",   label: "Inicio 75º Zinemaldia (17–25 sep est.)", impact: 5 },
+      "2027-09-21": { short: "Foro Zinem.",  label: "75º Zinemaldia · Foro Industria (21–23)", impact: 5 },
+      "2027-10-04": { short: "Gastronom.",   label: "Inicio San Sebastián Gastronomika (4–6)", impact: 5 },
+      "2027-10-07": { short: "Fest. Eusk.",  label: "Nuevo Festivo Euskadi (jue 7 oct)", impact: 5 },
+      "2027-10-12": { short: "Pilar",        label: "Festivo Hispanidad / Pilar", impact: 5 },
+      "2027-11-13": { short: "Pre-Behobia",  label: "Feria del Corredor Behobia", impact: 5 },
+      "2027-11-14": { short: "Behobia",      label: "62ª Behobia–San Sebastián (Carrera)", impact: 5 }
     };
 
     const CAL_MONTHS = [
@@ -1047,6 +1092,12 @@
     const DAY_NAMES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
     const MONTH_SHORT = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
+    function computeBlockStatus(b) {
+      if (b.curRule === "CHECK") return "check";
+      const mismatch = (b.curRule !== b.rule) || (b.curMin !== b.minNights) || Boolean(b.promoOverlap);
+      return mismatch ? "mismatch" : "match";
+    }
+
     function getDayPlan(iso, jsDay) {
       const isWeekend = (jsDay === 5 || jsDay === 6);
       const basePrice = isWeekend ? 275 : 250;
@@ -1058,30 +1109,34 @@
         return {
           iso, jsDay, isWeekend, isPast: true,
           ruleKey: "BASE", ruleDef: RULE_DEFS.BASE, minNights: 2,
-          price: basePrice, status: "past", actId: null, warn: null,
-          currentRule: "Fecha pasada", instruction: "Fecha anterior a la corrida (2026-12-22).",
-          event: "—", impact: 0, compset: "—", tax: "—"
+          curRuleKey: "BASE", curMin: 2, curLabel: "Fecha pasada",
+          price: basePrice, status: "past", actId: null, warn: null, promoOverlap: false,
+          instruction: "Fecha anterior a la corrida (2026-12-22).",
+          dayEvt: null, event: "—", impact: 0, compset: "—", tax: "—"
         };
       }
       if (!matched) {
         return {
           iso, jsDay, isWeekend, isPast: false,
           ruleKey: "BASE", ruleDef: RULE_DEFS.BASE, minNights: 2,
-          price: basePrice, status: "unmonitored", actId: null, warn: null,
-          currentRule: "Base / Pendiente ventana 90d",
+          curRuleKey: "BASE", curMin: 2, curLabel: "0% Base (pendiente ventana 90d)",
+          price: basePrice, status: "unmonitored", actId: null, warn: null, promoOverlap: false,
           instruction: "Fecha fuera de picos principales (>90 días). Se revisará en detalle al entrar en ventana de 90 días.",
-          event: dayEvt ? dayEvt.label : "Sin evento destacado", impact: dayEvt ? dayEvt.impact : 1,
+          dayEvt, event: dayEvt ? dayEvt.label : "Sin evento destacado", impact: dayEvt ? dayEvt.impact : 1,
           compset: "Monitorización detallada a ≤90 días", tax: "IVA 10 % + Tasa 6,50 €/ad./n aparte"
         };
       }
       const ruleDef = RULE_DEFS[matched.rule];
+      const status = computeBlockStatus(matched);
       return {
         iso, jsDay, isWeekend, isPast: false,
         ruleKey: matched.rule, ruleDef, minNights: matched.minNights,
+        curRuleKey: matched.curRule, curMin: matched.curMin, curLabel: matched.curLabel,
+        promoOverlap: Boolean(matched.promoOverlap),
         price: Math.round(basePrice * ruleDef.mult * 100) / 100,
-        status: matched.status, actId: matched.actId, warn: matched.warn,
-        currentRule: matched.currentRule, instruction: matched.instruction,
-        event: dayEvt ? `${dayEvt.label} · ${matched.event}` : matched.event,
+        status, actId: matched.actId, warn: matched.warn,
+        instruction: matched.instruction,
+        dayEvt, event: dayEvt ? `${dayEvt.label} · ${matched.event}` : matched.event,
         impact: Math.max(matched.impact, dayEvt ? dayEvt.impact : 0),
         compset: matched.compset, tax: matched.tax,
         blockStart: matched.start, blockEnd: matched.end
@@ -1103,7 +1158,7 @@
         return `
           <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)]">
             <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${r.color};"></span>
-            <strong class="text-[var(--foreground)]">${r.code} (${r.pct})</strong>
+            <strong class="text-[var(--foreground)] font-mono">${r.short}</strong>
             <span class="text-[var(--muted-foreground)] font-mono">${r.lj.replace(",00","")} / ${r.vs.replace(",00","")}</span>
           </span>
         `;
@@ -1115,35 +1170,90 @@
     let calMode = "all";
     let selectedIso = "2026-12-23";
 
-    function monthHasChanges(mObj) {
+    function monthAlertType(mObj) {
       const daysInMonth = new Date(mObj.year, mObj.month + 1, 0).getDate();
       const firstIso = toIso(mObj.year, mObj.month, 1);
       const lastIso = toIso(mObj.year, mObj.month, daysInMonth);
-      return CAL_BLOCKS.some(b => (b.status === "change" || b.status === "check") && b.start <= lastIso && b.end >= firstIso);
+      let hasRed = false, hasCheck = false;
+      CAL_BLOCKS.forEach(b => {
+        if (b.start <= lastIso && b.end >= firstIso) {
+          const st = computeBlockStatus(b);
+          if (st === "mismatch") hasRed = true;
+          if (st === "check") hasCheck = true;
+        }
+      });
+      return hasRed ? "mismatch" : hasCheck ? "check" : "none";
     }
 
     function pickDefaultDayForMonth(mObj) {
       const daysInMonth = new Date(mObj.year, mObj.month + 1, 0).getDate();
-      let firstChange = null, firstActive = null;
+      let firstRed = null, firstCheck = null, firstActive = null;
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = toIso(mObj.year, mObj.month, d);
         const p = getDayPlan(iso, new Date(mObj.year, mObj.month, d).getDay());
-        if (!firstChange && (p.status === "change" || p.status === "check")) firstChange = iso;
+        if (!firstRed && p.status === "mismatch") firstRed = iso;
+        if (!firstCheck && p.status === "check") firstCheck = iso;
         if (!firstActive && !p.isPast) firstActive = iso;
       }
-      return firstChange || firstActive || toIso(mObj.year, mObj.month, 1);
+      return firstRed || firstCheck || firstActive || toIso(mObj.year, mObj.month, 1);
+    }
+
+    function renderMonthEvents(mObj) {
+      const daysInMonth = new Date(mObj.year, mObj.month + 1, 0).getDate();
+      const firstIso = toIso(mObj.year, mObj.month, 1);
+      const lastIso = toIso(mObj.year, mObj.month, daysInMonth);
+      const monthEvts = Object.entries(DAY_EVENTS)
+        .filter(([iso]) => iso >= firstIso && iso <= lastIso)
+        .sort(([a], [b]) => a.localeCompare(b));
+
+      const wrap = document.getElementById("cal-month-events");
+      if (monthEvts.length === 0) {
+        wrap.innerHTML = `<span class="text-xs text-[var(--muted-foreground)]">Sin eventos destacados registrados este mes.</span>`;
+        return;
+      }
+
+      wrap.innerHTML = monthEvts.map(([iso, ev]) => {
+        const isSel = iso === selectedIso;
+        const impCls = ev.impact >= 5
+          ? "bg-[var(--error)] text-[var(--primary-foreground)]"
+          : ev.impact === 4
+          ? "bg-[var(--warning)] text-[var(--primary-foreground)]"
+          : "bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+        return `
+          <button type="button" data-evt-iso="${iso}"
+            class="evt-quick-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-colors ${isSel ? 'bg-[var(--accent)] border-[var(--primary)] text-[var(--foreground)] font-semibold' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)]'}">
+            <span class="font-mono font-bold text-[11px] text-[var(--primary)]">${fmtShortDate(iso)}</span>
+            <span>${ev.label}</span>
+            <span class="px-1 py-0.2 rounded text-[10px] font-bold ${impCls}">${ev.impact}/5</span>
+          </button>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll(".evt-quick-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedIso = btn.dataset.evtIso;
+          renderCalendar();
+          document.getElementById("cal-day-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
     }
 
     function renderDayDetail(plan) {
       const container = document.getElementById("cal-day-detail");
       const [y, m, d] = plan.iso.split("-").map(Number);
+      const isRed = plan.status === "mismatch";
+      const isCheck = plan.status === "check";
       const statusMeta = {
-        change: { text: `CAMBIAR EN AIRBNB${plan.actId ? " · " + plan.actId : ""}`, cls: "bg-[var(--warning)] text-[var(--primary-foreground)]" },
-        check:  { text: "VERIFICAR EN AIRBNB", cls: "bg-[var(--primary)] text-[var(--primary-foreground)]" },
-        keep:   { text: "MANTENER (Sin cambio)", cls: "bg-[var(--success)] text-[var(--primary-foreground)]" },
-        unmonitored: { text: "Base · Pendiente 90d", cls: "bg-[var(--secondary)] text-[var(--secondary-foreground)]" },
-        past:   { text: "Fecha pasada", cls: "bg-[var(--secondary)] text-[var(--secondary-foreground)]" }
+        mismatch:    { text: `ALERTA ROJA · NO CUADRA${plan.actId ? " (" + plan.actId + ")" : ""}`, cls: "bg-[var(--error)] text-[var(--primary-foreground)]" },
+        check:       { text: "VERIFICAR EN AIRBNB", cls: "bg-[var(--warning)] text-[var(--primary-foreground)]" },
+        match:       { text: "CUADRA CON AIRBNB ✓", cls: "bg-[var(--success)] text-[var(--primary-foreground)]" },
+        unmonitored: { text: "Base 0% · Pendiente 90d", cls: "bg-[var(--secondary)] text-[var(--secondary-foreground)]" },
+        past:        { text: "Fecha pasada", cls: "bg-[var(--secondary)] text-[var(--secondary-foreground)]" }
       }[plan.status];
+
+      container.classList.toggle("border-[var(--error)]", isRed);
+      container.classList.toggle("border-2", isRed);
+      container.classList.toggle("border-[var(--border)]", !isRed);
 
       const dayType = plan.isWeekend ? "Fin de semana (V–S · +10 %)" : "Entre semana (L–J)";
       container.innerHTML = `
@@ -1155,6 +1265,17 @@
           <span class="px-2.5 py-1 rounded-md text-xs font-semibold ${statusMeta.cls}">${statusMeta.text}</span>
         </div>
 
+        ${isRed ? `
+          <div class="rounded-lg bg-[var(--background)] border-2 border-[var(--error)] p-3 text-xs space-y-1">
+            <div class="font-bold text-[var(--error)] uppercase">Desajuste detectado automáticamente</div>
+            <div class="flex flex-wrap items-center gap-2 text-[var(--foreground)]">
+              <span><strong>Tienes en Airbnb:</strong> <code class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono">${plan.curLabel}</code></span>
+              <span class="font-bold text-[var(--error)]">→</span>
+              <span><strong>Debes poner:</strong> <code class="px-1.5 py-0.5 rounded font-mono text-[var(--primary-foreground)]" style="background:${plan.ruleDef.color};">${plan.ruleDef.short} (mín. ${plan.minNights}n)</code></span>
+            </div>
+          </div>
+        ` : ""}
+
         <div class="grid grid-cols-2 gap-2.5 text-xs">
           <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 space-y-0.5">
             <span class="text-[var(--muted-foreground)] block">Precio final recomendado</span>
@@ -1162,10 +1283,11 @@
             <span class="text-[11px] text-[var(--muted-foreground)] block">Tarifa noche Airbnb (${plan.isWeekend ? "V–S" : "L–J"})</span>
           </div>
           <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 space-y-1">
-            <span class="text-[var(--muted-foreground)] block">Regla en tu método</span>
+            <span class="text-[var(--muted-foreground)] block">Regla recomendada (%)</span>
             <div class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${plan.ruleDef.color};"></span>
-              <span class="text-sm font-bold text-[var(--foreground)]">${plan.ruleDef.name}</span>
+              <span class="text-sm font-bold font-mono text-[var(--foreground)]">${plan.ruleDef.short}</span>
+              <span class="text-[11px] text-[var(--muted-foreground)]">(${plan.ruleDef.name})</span>
             </div>
             <span class="text-[11px] font-mono text-[var(--foreground)] block">Estancia mín.: <strong>${plan.minNights} noches</strong></span>
           </div>
@@ -1173,21 +1295,29 @@
 
         ${plan.warn ? `
           <div class="rounded-lg bg-[var(--background)] border border-[var(--error)] p-2.5 text-xs text-[var(--error)] font-medium">
-            ⚠ Aviso clave: ${plan.warn}
+            ⚠ ${plan.warn}
           </div>
         ` : ""}
 
         <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 space-y-1.5 text-xs">
-          <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Regla actual:</strong> ${plan.currentRule}</div>
+          <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Configuración actual:</strong> ${plan.curLabel}</div>
           <div class="text-[var(--foreground)] leading-relaxed"><strong>Qué aplicar en Airbnb:</strong> ${plan.instruction}</div>
         </div>
 
-        <div class="space-y-1 text-xs text-[var(--muted-foreground)]">
-          <div><strong class="text-[var(--foreground)]">Evento Donostia:</strong> ${plan.event}</div>
+        <div class="space-y-1.5 text-xs text-[var(--muted-foreground)]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><strong class="text-[var(--foreground)]">Evento Donostia:</strong> ${plan.event}</div>
+            ${plan.impact >= 3 ? `<button type="button" id="detail-jump-demanda" class="text-[11px] font-semibold text-[var(--link)] hover:underline shrink-0">Ver en Radar Demanda →</button>` : ""}
+          </div>
           <div><strong class="text-[var(--foreground)]">Compset Tier 1 / Ocupación:</strong> ${plan.compset}</div>
           <div><strong class="text-[var(--foreground)]">Fiscalidad / Tasa:</strong> ${plan.tax}</div>
         </div>
       `;
+
+      const jumpBtn = document.getElementById("detail-jump-demanda");
+      if (jumpBtn) {
+        jumpBtn.addEventListener("click", () => setActiveTab("demanda"));
+      }
     }
 
     function renderMonthBlocks(mObj) {
@@ -1198,7 +1328,7 @@
       const wrap = document.getElementById("cal-month-blocks");
 
       if (blocks.length === 0) {
-        wrap.innerHTML = `<p class="text-xs text-[var(--muted-foreground)]">Sin bloques especiales activos en este mes (tarifa Base hasta entrar en ventana de 90 días).</p>`;
+        wrap.innerHTML = `<p class="text-xs text-[var(--muted-foreground)]">Sin bloques especiales activos en este mes (tarifa Base 0% hasta entrar en ventana de 90 días).</p>`;
         return;
       }
 
@@ -1206,23 +1336,25 @@
         const r = RULE_DEFS[b.rule];
         const effStart = b.start < firstIso ? firstIso : b.start;
         const effEnd = b.end > lastIso ? lastIso : b.end;
-        const isChange = b.status === "change";
-        const isCheck = b.status === "check";
-        const badge = isChange
-          ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-[var(--warning)] text-[var(--primary-foreground)]">${b.actId || "CAMBIAR"}</span>`
+        const st = computeBlockStatus(b);
+        const isRed = st === "mismatch";
+        const isCheck = st === "check";
+        const badge = isRed
+          ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-[var(--error)] text-[var(--primary-foreground)]">NO CUADRA · ${b.actId || "CAMBIAR"}</span>`
           : isCheck
-          ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">VERIFICAR</span>`
-          : `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">MANTENER</span>`;
+          ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-[var(--warning)] text-[var(--primary-foreground)]">VERIFICAR</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-[var(--success)] text-[var(--primary-foreground)]">CUADRA ✓</span>`;
         return `
-          <button type="button" data-jump-iso="${effStart}" class="block-jump w-full text-left rounded-lg bg-[var(--background)] border ${isChange ? 'border-[var(--warning)]' : 'border-[var(--border)]'} p-3 hover:bg-[var(--secondary)] transition-colors space-y-1">
+          <button type="button" data-jump-iso="${effStart}" class="block-jump w-full text-left rounded-lg bg-[var(--background)] border ${isRed ? 'border-2 border-[var(--error)]' : isCheck ? 'border-[var(--warning)]' : 'border-[var(--border)]'} p-3 hover:bg-[var(--secondary)] transition-colors space-y-1">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <div class="flex items-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${r.color};"></span>
                 <span class="text-xs font-bold text-[var(--foreground)]">${fmtShortDate(effStart)}${effEnd !== effStart ? " – " + fmtShortDate(effEnd) : ""}</span>
-                <span class="text-xs font-mono font-semibold text-[var(--foreground)]">→ ${r.code} (${r.pct}) · mín. ${b.minNights}n</span>
+                <span class="text-xs font-mono font-bold text-[var(--foreground)]">${r.short} · mín. ${b.minNights}n</span>
               </div>
               ${badge}
             </div>
+            ${isRed ? `<div class="text-[11px] text-[var(--error)] font-medium">Tienes: ${b.curLabel} → Pon: ${r.short} (mín. ${b.minNights}n)</div>` : ""}
             <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[var(--muted-foreground)]">
               <span>${b.event}</span>
               <span class="font-mono text-[var(--foreground)] font-semibold">${r.lj} / ${r.vs}</span>
@@ -1256,24 +1388,34 @@
         selectedIso = pickDefaultDayForMonth(mObj);
       }
 
-      /* Count changes in month */
-      let changesCount = 0;
+      /* Count red mismatches and checks in month */
+      let redCount = 0, checkCount = 0;
       for (let d = 1; d <= daysInMonth; d++) {
         const p = getDayPlan(toIso(mObj.year, mObj.month, d), new Date(mObj.year, mObj.month, d).getDay());
-        if (p.status === "change" || p.status === "check") changesCount++;
+        if (p.status === "mismatch") redCount++;
+        if (p.status === "check") checkCount++;
       }
-      document.getElementById("cal-month-badge").innerHTML =
-        `<span class="font-mono">${mObj.horizon}</span> · <strong class="text-[var(--foreground)]">${changesCount} días con acción</strong>`;
+      document.getElementById("cal-mode-alerts-btn").textContent = `Alertas rojas (${redCount})`;
+      document.getElementById("cal-month-badge").innerHTML = redCount > 0
+        ? `<span class="font-mono">${mObj.horizon}</span> · <strong class="text-[var(--error)]">${redCount} días NO cuadran (alerta roja)</strong>`
+        : checkCount > 0
+        ? `<span class="font-mono">${mObj.horizon}</span> · <strong class="text-[var(--warning)]">${checkCount} días por verificar</strong>`
+        : `<span class="font-mono">${mObj.horizon}</span> · <strong class="text-[var(--success)]">Todo cuadra ✓</strong>`;
 
       /* Month pills */
       const pillsEl = document.getElementById("cal-month-pills");
       pillsEl.innerHTML = CAL_MONTHS.map((m, idx) => {
         const active = idx === calMonthIdx;
-        const hasChg = monthHasChanges(m);
+        const alertType = monthAlertType(m);
+        const dotColor = alertType === "mismatch"
+          ? (active ? "bg-[var(--primary-foreground)]" : "bg-[var(--error)]")
+          : alertType === "check"
+          ? (active ? "bg-[var(--primary-foreground)]" : "bg-[var(--warning)]")
+          : "";
         return `
           <button type="button" data-month-idx="${idx}" class="cal-month-pill whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]'}">
             <span>${m.short}</span>
-            ${hasChg ? `<span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-[var(--primary-foreground)]' : 'bg-[var(--warning)]'}"></span>` : ""}
+            ${dotColor ? `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>` : ""}
           </button>
         `;
       }).join("");
@@ -1290,7 +1432,7 @@
       const startOffset = (firstJsDay + 6) % 7;
       let html = "";
       for (let i = 0; i < startOffset; i++) {
-        html += `<div class="rounded-lg bg-transparent min-h-[68px] sm:min-h-[80px]"></div>`;
+        html += `<div class="rounded-lg bg-transparent min-h-[78px] sm:min-h-[96px]"></div>`;
       }
 
       let selectedPlan = null;
@@ -1301,40 +1443,48 @@
         if (iso === selectedIso) selectedPlan = p;
 
         const isSelected = iso === selectedIso;
-        const isChange = p.status === "change";
+        const isRed = p.status === "mismatch";
         const isCheck = p.status === "check";
-        const dimmed = p.isPast || (calMode === "changes" && !isChange && !isCheck);
+        const dimmed = p.isPast || (calMode === "changes" && !isRed && !isCheck);
         const priceDisplay = `${Math.round(p.price)}€`;
 
         const borderStyle = isSelected
-          ? "border-2 border-[var(--primary)] ring-2 ring-[var(--accent)]"
-          : isChange
-          ? "border-2 border-[var(--warning)]"
+          ? `border-2 ${isRed ? 'border-[var(--error)]' : 'border-[var(--primary)]'} ring-2 ring-[var(--accent)]`
+          : isRed
+          ? "border-2 border-[var(--error)]"
           : isCheck
-          ? "border-2 border-[var(--primary)]"
+          ? "border-2 border-[var(--warning)]"
           : "border border-[var(--border)]";
 
         const bgStyle = p.isPast || p.status === "unmonitored"
           ? "background: var(--background);"
-          : `background: color-mix(in srgb, ${p.ruleDef.color} 11%, var(--card));`;
+          : isRed
+          ? "background: color-mix(in srgb, var(--error) 8%, var(--card));"
+          : `background: color-mix(in srgb, ${p.ruleDef.color} 10%, var(--card));`;
 
         html += `
           <button type="button" data-iso="${iso}" style="${bgStyle}"
-            class="cal-cell text-left rounded-lg p-1.5 sm:p-2 min-h-[68px] sm:min-h-[82px] flex flex-col justify-between ${borderStyle} ${dimmed ? 'opacity-35' : ''}">
+            class="cal-cell text-left rounded-lg p-1 sm:p-1.5 min-h-[78px] sm:min-h-[96px] flex flex-col justify-between gap-0.5 ${borderStyle} ${dimmed ? 'opacity-30' : ''}">
             <div class="flex items-center justify-between gap-0.5 w-full">
               <span class="text-[11px] sm:text-xs font-bold ${p.isWeekend ? 'text-[var(--primary)]' : 'text-[var(--foreground)]'}">${d}</span>
-              <span class="flex items-center gap-0.5">
-                ${p.warn ? `<span class="text-[10px] leading-none text-[var(--error)] font-bold" title="${p.warn}">⚠</span>` : ""}
-                ${p.impact >= 4 && !p.isPast ? `<span class="w-1.5 h-1.5 rounded-full bg-[var(--error)]" title="Evento alto impacto"></span>` : ""}
-              </span>
+              ${isRed
+                ? `<span class="inline-flex items-center justify-center w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[var(--error)] text-[var(--primary-foreground)] text-[9px] sm:text-[10px] font-bold leading-none shrink-0" title="No cuadra con Airbnb">!</span>`
+                : isCheck
+                ? `<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[var(--warning)] text-[var(--primary-foreground)] text-[9px] font-bold leading-none shrink-0" title="Verificar en Airbnb">?</span>`
+                : ""
+              }
             </div>
-            <div class="font-mono font-bold tabular-nums text-xs sm:text-sm leading-tight text-[var(--foreground)]">
+            <div class="font-mono font-bold tabular-nums text-xs sm:text-sm leading-none text-[var(--foreground)]">
               ${p.isPast ? "—" : priceDisplay}
             </div>
+            ${p.dayEvt && !p.isPast
+              ? `<div class="w-full truncate text-[9px] sm:text-[10px] font-semibold leading-tight ${p.dayEvt.impact >= 4 ? 'text-[var(--error)]' : 'text-[var(--muted-foreground)]'}" title="${p.dayEvt.label}">${p.dayEvt.short}</div>`
+              : `<div class="h-[11px] sm:h-[13px]"></div>`
+            }
             <div class="w-full">
               ${p.isPast
                 ? `<span class="text-[10px] text-[var(--muted-foreground)]">Pasado</span>`
-                : `<span class="inline-block w-full truncate text-center px-1 py-0.5 rounded text-[10px] sm:text-[11px] font-semibold text-[var(--primary-foreground)]" style="background:${p.ruleDef.color};">${p.ruleDef.code}·${p.minNights}n</span>`
+                : `<span class="inline-block w-full truncate text-center px-1 py-0.5 rounded text-[9px] sm:text-[11px] font-bold font-mono text-[var(--primary-foreground)]" style="background:${p.ruleDef.color};">${p.ruleDef.short}·${p.minNights}n</span>`
               }
             </div>
           </button>
@@ -1350,10 +1500,12 @@
         });
       });
 
+      renderMonthEvents(mObj);
       if (selectedPlan) renderDayDetail(selectedPlan);
       renderMonthBlocks(mObj);
     }
 
+    document.getElementById("cal-jump-events-btn").addEventListener("click", () => setActiveTab("demanda"));
     document.getElementById("cal-prev-btn").addEventListener("click", () => {
       if (calMonthIdx > 0) {
         calMonthIdx--;
